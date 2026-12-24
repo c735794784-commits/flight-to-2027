@@ -1,0 +1,655 @@
+:root {
+  --bg: #010205;
+  --gold: #ffe0a3;
+  --gold-dim: rgba(255, 224, 163, 0.56);
+  --ivory: #fffaf0;
+  --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+  --mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ivory);
+  font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  user-select: none;
+  touch-action: none;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 2;
+  contain: strict;
+  transition: opacity 0.55s ease, filter 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+/* Restore dreamy live defocused fireworks behind the memory photos during 15.71s-24.29s */
+body.montage-mode #stage {
+  opacity: 0.72;
+  filter: blur(4.0px) brightness(0.60) saturate(1.18);
+  pointer-events: none;
+}
+
+/* Silent Auto-FPS Tiers (activated ONLY when a real device drops sustained FPS — fast GPUs stay 100% MAX cinema!) */
+body.perf-tier-2.montage-mode #stage {
+  opacity: 0.68;
+  filter: blur(2.2px) brightness(0.62) saturate(1.16);
+}
+body.perf-tier-3.montage-mode #stage {
+  opacity: 0.56;
+  filter: none;
+}
+body.perf-tier-3 #gesture-pip,
+body.perf-tier-3 #gesture-guide {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: rgba(6, 8, 15, 0.88);
+}
+
+/* ======================== BEAT-SYNCED CINEMA PHOTO FLASH MONTAGE ======================== */
+#photo-montage {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 0;
+  background: radial-gradient(ellipse at 50% 48%, rgba(1, 2, 7, 0.10) 0%, rgba(1, 2, 6, 0.24) 60%, rgba(1, 2, 6, 0.44) 100%);
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.06s ease;
+}
+
+#photo-montage.active {
+  opacity: 1;
+}
+
+/* Full-bleed near-viewport unified cinema memory window!
+   Expanded opaque core (64% solid plateau -> ~2× bigger crisp photo presence!) with GUARANTEED mathematically
+   zero alpha at 99% of rx=49%, ry=48% — leaving a strict invisible safety margin inside ALL 4 box edges (ZERO hard cuts)! */
+.montage-frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  height: min(100vh, 75vw);
+  width: auto;
+  max-width: 100vw;
+  max-height: 100vh;
+  overflow: hidden;
+  background: transparent;
+  -webkit-mask-image:
+    radial-gradient(ellipse 49% 48% at 50% 50%,
+      #000 0%,
+      #000 62%,
+      rgba(0, 0, 0, 0.90) 72%,
+      rgba(0, 0, 0, 0.58) 82%,
+      rgba(0, 0, 0, 0.20) 91%,
+      rgba(0, 0, 0, 0.03) 96%,
+      transparent 99%);
+  mask-image:
+    radial-gradient(ellipse 49% 48% at 50% 50%,
+      #000 0%,
+      #000 62%,
+      rgba(0, 0, 0, 0.90) 72%,
+      rgba(0, 0, 0, 0.58) 82%,
+      rgba(0, 0, 0, 0.20) 91%,
+      rgba(0, 0, 0, 0.03) 96%,
+      transparent 99%);
+  transform: scale(1);
+}
+
+#photo-montage.active .montage-frame {
+  transform: scale(1);
+}
+
+#montage-stack {
+  position: absolute;
+  inset: 0;
+}
+
+.montage-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 26%;
+  opacity: 0;
+  visibility: hidden;
+  filter: contrast(1.05) saturate(0.98) brightness(0.95);
+  transform-origin: 50% 26%;
+}
+
+.montage-img.is-current,
+.montage-img.is-exiting {
+  will-change: transform, filter, opacity;
+}
+
+.montage-img.is-current {
+  opacity: 1;
+  visibility: visible;
+  z-index: 2;
+}
+
+.montage-img.is-exiting {
+  visibility: visible;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.montage-grade {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 58% 58% at 50% 46%, rgba(0, 0, 0, 0) 48%, rgba(1, 2, 6, 0.28) 100%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.montage-index {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  right: max(22px, env(safe-area-inset-right));
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  color: rgba(255, 224, 163, 0.72);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.92);
+  z-index: 5;
+}
+
+/* Crisp 90ms cinema shutter flash right on strong beat cuts (ZERO laggy blur transitions!) */
+#montage-leak {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 48%, rgba(255, 246, 224, 0.56), rgba(255, 196, 120, 0.24) 52%, rgba(0, 0, 0, 0) 84%);
+}
+
+#montage-leak.flash {
+  animation: filmShutterFlash 0.17s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes filmShutterFlash {
+  0% { opacity: 0.62; }
+  100% { opacity: 0; }
+}
+
+/* Razor-crisp GPU-fast beat-locked cuts (ZERO filter:blur lag -> dead-on drum sync, locked face origin!) */
+.cut-snapIn { animation: cutSnapIn 0.46s cubic-bezier(0.14, 1, 0.26, 1) forwards; }
+.cut-snapOut { animation: cutSnapOut 0.46s cubic-bezier(0.14, 1, 0.26, 1) forwards; }
+.cut-punchIn { animation: cutPunchIn 0.42s cubic-bezier(0.10, 1, 0.22, 1) forwards; }
+.cut-slideL { animation: cutSlideL 0.50s cubic-bezier(0.14, 1, 0.26, 1) forwards; }
+.cut-slideR { animation: cutSlideR 0.50s cubic-bezier(0.14, 1, 0.26, 1) forwards; }
+.cut-finalSnap { animation: cutFinalSnap 0.44s cubic-bezier(0.20, 1, 0.34, 1) forwards; }
+
+@keyframes cutSnapIn {
+  0% { transform: scale(1.13); filter: brightness(1.24) contrast(1.08); }
+  18% { filter: brightness(0.98) contrast(1.06); }
+  100% { transform: scale(1.02); filter: brightness(0.95) contrast(1.06); }
+}
+@keyframes cutSnapOut {
+  0% { transform: scale(1.005); filter: brightness(1.22); }
+  18% { filter: brightness(0.96); }
+  100% { transform: scale(1.085); filter: brightness(0.95); }
+}
+@keyframes cutPunchIn {
+  0% { transform: scale(1.16); filter: brightness(1.28) contrast(1.10); }
+  15% { filter: brightness(0.99) contrast(1.06); }
+  100% { transform: scale(1.02); filter: brightness(0.95) contrast(1.06); }
+}
+@keyframes cutSlideL {
+  0% { transform: scale(1.09) translateX(2.6%); filter: brightness(1.24); }
+  18% { filter: brightness(0.96); }
+  100% { transform: scale(1.06) translateX(-1.4%); filter: brightness(0.95); }
+}
+@keyframes cutSlideR {
+  0% { transform: scale(1.09) translateX(-2.6%); filter: brightness(1.24); }
+  18% { filter: brightness(0.96); }
+  100% { transform: scale(1.06) translateX(1.4%); filter: brightness(0.95); }
+}
+@keyframes cutFinalSnap {
+  0% { transform: scale(1.14); filter: brightness(1.30); opacity: 1; }
+  70% { transform: scale(1.02); filter: brightness(0.95); opacity: 1; }
+  100% { transform: scale(0.98); filter: brightness(0.25); opacity: 0; }
+}
+
+/* Subtle photographic dark lens vignette matching reference FPV night footage */
+.cinema-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(0, 0, 0, 0) 58%,
+    rgba(0, 0, 0, 0.36) 88%,
+    rgba(0, 0, 0, 0.68) 100%
+  );
+}
+
+/* Subtle golden optical beat-pulse vignette on heavy bass drops & warm nostalgic Vocal Slow-Mo glow! */
+#beat-pulse {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(255, 234, 184, 0.16) 0%,
+    rgba(255, 178, 86, 0.10) 56%,
+    rgba(255, 134, 52, 0.28) 100%
+  );
+  transition: opacity 0.16s ease-out;
+}
+
+body.slowmo-glow #beat-pulse {
+  opacity: 0.42 !important;
+  transition: opacity 0.65s ease;
+}
+
+.music-prompt {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  appearance: none;
+  border: 1px solid rgba(255, 224, 163, 0.55);
+  background: rgba(8, 10, 18, 0.84);
+  box-shadow: inset 0 1px 0 rgba(255, 238, 198, 0.14), 0 0 28px rgba(255, 200, 110, 0.25);
+  color: #fff6e0;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  padding: 8px 20px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: opacity 0.45s ease, transform 0.3s ease, background 0.2s ease;
+}
+
+.music-prompt:hover {
+  background: rgba(255, 208, 128, 0.22);
+}
+
+.music-prompt.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(-8px);
+}
+
+/* Sleek translucent Chinese Hand-Gesture Conductor Guide Bar — shown ONLY when Hand Gesture mode is toggled ON! */
+#gesture-guide {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 224, 163, 0.34);
+  background: rgba(6, 8, 15, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: rgba(255, 246, 226, 0.90);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+body.gesture-active #gesture-guide {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+#hud {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+body.pure-mode #hud {
+  opacity: 0;
+}
+
+.top-left {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  left: max(22px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: var(--gold-dim);
+}
+
+.telemetry {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: rgba(255, 244, 224, 0.45);
+}
+
+/* Reference-inspired refined bottom-center film subtitles — sits cleanly above bottom-right dock with zero overlap! */
+.subtitle-wrap {
+  position: fixed;
+  left: 50%;
+  bottom: max(56px, calc(env(safe-area-inset-bottom) + 52px));
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.92), 0 0 24px rgba(0, 0, 0, 0.7);
+}
+
+.sub-cn {
+  font-family: var(--serif);
+  font-size: clamp(16px, 2vw, 21px);
+  letter-spacing: 0.24em;
+  color: rgba(255, 250, 240, 0.92);
+  margin-bottom: 4px;
+}
+
+.sub-en {
+  font-family: var(--serif);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: rgba(255, 232, 188, 0.62);
+}
+
+/* Compact translucent bottom-right pill bar (single-line nowrap!) */
+.mini-dock {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 5px;
+  pointer-events: auto;
+}
+
+.pill-btn {
+  appearance: none;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 224, 163, 0.24);
+  background: rgba(6, 8, 14, 0.78);
+  box-shadow: inset 0 1px 0 rgba(255, 232, 186, 0.10);
+  color: rgba(255, 248, 235, 0.88);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.pill-btn:hover {
+  border-color: rgba(255, 224, 163, 0.65);
+  background: rgba(255, 214, 138, 0.14);
+  color: #fff;
+}
+
+.pill-btn.active {
+  border-color: #ffe0a3;
+  background: rgba(255, 214, 138, 0.22);
+  color: #ffe8ba;
+}
+
+#hud-restore {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 20;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+body.pure-mode #hud-restore {
+  opacity: 0.65;
+  pointer-events: auto;
+}
+
+body.pure-mode #hud-restore:hover {
+  opacity: 1;
+}
+
+/* Subtle original author mark (stays visible even in H pure/recording mode; zero intrusion!) */
+.author-credit {
+  position: fixed;
+  left: max(20px, env(safe-area-inset-left));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 12;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(255, 246, 226, 0.34);
+  text-decoration: none;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+  transition: color 0.25s ease;
+  pointer-events: auto;
+}
+
+.author-credit:hover {
+  color: rgba(255, 232, 186, 0.88);
+}
+
+#status-toast {
+  position: fixed;
+  top: 20px;
+  right: 22px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 224, 163, 0.26);
+  background: rgba(6, 8, 14, 0.72);
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--ivory);
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+}
+
+#status-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Optional Hand Gesture PIP (strict fixed dimensions -> ZERO height jitter when gesture status changes!) */
+#gesture-pip {
+  position: fixed;
+  right: 18px;
+  bottom: 62px;
+  width: 176px;
+  height: 146px;
+  padding: 7px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 224, 163, 0.32);
+  background: rgba(6, 8, 14, 0.74);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+  pointer-events: auto;
+  overflow: hidden;
+}
+
+#gesture-pip.active {
+  display: flex;
+}
+
+.gesture-view {
+  position: relative;
+  width: 160px;
+  height: 110px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  overflow: hidden;
+  background: rgba(2, 3, 7, 0.90);
+}
+
+#gesture-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  opacity: 0.36;
+  display: block;
+}
+
+#gesture-canvas {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: transparent;
+}
+
+#gesture-badge {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  letter-spacing: 0.04em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--gold);
+}
+
+@media (max-width: 760px) {
+  body.montage-mode #stage {
+    opacity: 0.72;
+    filter: blur(3.0px) brightness(0.62) saturate(1.16);
+  }
+  #photo-montage {
+    padding-bottom: 18px;
+  }
+  .montage-frame {
+    aspect-ratio: 2 / 3;
+    width: 100vw;
+    height: min(94vh, 180vw);
+    max-height: 98vh;
+    -webkit-mask-image:
+      radial-gradient(ellipse 49% 48% at 50% 50%,
+        #000 0%,
+        #000 62%,
+        rgba(0, 0, 0, 0.90) 72%,
+        rgba(0, 0, 0, 0.58) 82%,
+        rgba(0, 0, 0, 0.20) 91%,
+        rgba(0, 0, 0, 0.03) 96%,
+        transparent 99%);
+    mask-image:
+      radial-gradient(ellipse 49% 48% at 50% 50%,
+        #000 0%,
+        #000 62%,
+        rgba(0, 0, 0, 0.90) 72%,
+        rgba(0, 0, 0, 0.58) 82%,
+        rgba(0, 0, 0, 0.20) 91%,
+        rgba(0, 0, 0, 0.03) 96%,
+        transparent 99%);
+  }
+  .montage-index {
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    font-size: 9px;
+  }
+  .top-left {
+    top: max(12px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+  }
+  .eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+  }
+  .telemetry {
+    font-size: 9.5px;
+  }
+  .subtitle-wrap {
+    bottom: max(92px, calc(env(safe-area-inset-bottom) + 86px));
+    width: 92vw;
+  }
+  .mini-dock {
+    left: 50%;
+    right: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    width: 94vw;
+    max-width: 94vw;
+    overflow: visible;
+  }
+  .pill-btn {
+    font-size: 11px;
+    padding: 5px 9px;
+  }
+  #gesture-guide {
+    top: max(54px, calc(env(safe-area-inset-top) + 46px));
+    max-width: 94vw;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 10px;
+    border-radius: 14px;
+    font-size: 10.5px;
+    padding: 5px 12px;
+  }
+  #gesture-pip {
+    right: 10px;
+    bottom: 62px;
+    width: 136px;
+    height: 118px;
+  }
+  .author-credit {
+    left: max(12px, env(safe-area-inset-left));
+    bottom: max(62px, calc(env(safe-area-inset-bottom) + 56px));
+    font-size: 10px;
+  }
+  .gesture-view {
+    width: 120px;
+    height: 84px;
+  }
+}
