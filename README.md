@@ -6,7 +6,7 @@
 
 <br/>
 
-<a href="https://c735794784-commits.github.io/flight-to-2027/">
+<a href="https://cccwinp.github.io/flight-to-2027/">
   <img alt="Live Demo" src="https://img.shields.io/badge/在线体验-点击直达-d9b36c?style=flat-square&labelColor=11131a" />
 </a>
 <a href="./LICENSE">
@@ -21,7 +21,7 @@
 <br/>
 <br/>
 
-<a href="https://c735794784-commits.github.io/flight-to-2027/">
+<a href="https://cccwinp.github.io/flight-to-2027/">
   <img src="./docs/03-finale-2027.png" width="100%" alt="2027 跨年烟火大会 · 满屏金色四尺玉终场" />
 </a>
 
@@ -106,7 +106,7 @@
 ## 换成你自己的照片和音乐
 
 ### 方式一：直接在网页里换（最简单，推荐）
-1. 打开 [在线体验链接](https://c735794784-commits.github.io/flight-to-2027/)。
+1. 打开 [在线体验链接](https://cccwinp.github.io/flight-to-2027/)。
 2. 点击右下角 **「换照片」**，一次多选你的本地照片（支持最多 `24` 张；`14` 张刚好一拍一张不重复）。
 3. 页面会自动压缩大图并识别人脸构图，把人物稳稳放在中心实心区域。所有照片**只在你的浏览器本地读取，不会上传到网络**。
 
