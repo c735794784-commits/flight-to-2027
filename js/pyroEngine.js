@@ -418,7 +418,7 @@ export class PhotorealPyroEngine {
           float isNearBokeh = step(0.89 - uBokehBoost * 0.06, fract(aSeed * 37.13));
           vSoftBlur = coc * isNearBokeh;
 
-          float sharpPx = clamp(aSize * uPixelRatio * (232.0 / dist) * (0.56 + 0.44 * l), 2.3, 12.5 * uPixelRatio);
+          float sharpPx = clamp(aSize * uPixelRatio * (232.0 / dist) * (0.56 + 0.44 * l), 1.9, 12.5 * uPixelRatio);
           if (vSoftBlur > 0.01) {
             float blurPx = (16.0 + fract(aSeed * 7.3) * 26.0) * uPixelRatio * (0.65 + 0.40 * coc);
             gl_PointSize = mix(sharpPx, clamp(blurPx, 14.0, 44.0 * uPixelRatio), vSoftBlur);

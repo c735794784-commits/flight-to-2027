@@ -113,18 +113,26 @@ const BEAT_CUES = [
     far: { dist: 295, lat: 60, up: 28, type: 'chrysanthemum', pal: 'amethystGold', scale: 1.72 } },
 
   // === PHOTO MONTAGE AMBIENT FLANKING FIREWORKS (15.71s - 24.29s) ===
-  // Keeps the live defocused harbor sky blooming warmly left, right, above & below the central opaque memory frame
-  // so photos feel like memories floating inside a real New Year's fireworks festival (NO punch shake during montage)!
-  { beatT: 15.71, flight: 0.68, dist: 168, lat: -68, up: 14, type: 'kamuroWillow', pal: 'kamuroGold', scale: 1.48, startShift: -18,
+  // Continuously blooms bright colorful fireworks left, right, above & below the softly feathered gold-rimmed frame
+  // so photos feel suspended right INSIDE the live New Year's fireworks festival (NO punch shake during montage)!
+  { beatT: 15.71, flight: 0.68, dist: 162, lat: -68, up: 12, type: 'kamuroWillow', pal: 'kamuroGold', scale: 1.56, startShift: -18,
     twinType: 'heartBurst', twinPal: 'sakuraRose', twinLat: 68 },
-  { beatT: 17.62, flight: 0.72, dist: 176, lat: 72, up: 16, type: 'peonyRing', pal: 'sapphireCyan', scale: 1.50, startShift: 18,
+  { beatT: 16.66, flight: 0.68, dist: 170, lat: 74, up: 22, type: 'chrysanthemum', pal: 'crimsonGold', scale: 1.48, startShift: 18,
+    twinType: 'peonyRing', twinPal: 'sapphireCyan', twinLat: -72 },
+  { beatT: 17.62, flight: 0.72, dist: 172, lat: 70, up: 14, type: 'peonyRing', pal: 'sapphireCyan', scale: 1.56, startShift: 18,
     twinType: 'chrysanthemum', twinPal: 'emeraldGold', twinLat: -70 },
-  { beatT: 19.52, flight: 0.70, dist: 166, lat: -66, up: 18, type: 'strobeWillow', pal: 'kamuroGold', scale: 1.52, startShift: -16,
+  { beatT: 18.57, flight: 0.70, dist: 168, lat: -74, up: 20, type: 'kamuroWillow', pal: 'amberCopper', scale: 1.52, startShift: -18,
+    twinType: 'heartBurst', twinPal: 'sakuraRose', twinLat: 74 },
+  { beatT: 19.52, flight: 0.70, dist: 164, lat: -66, up: 16, type: 'strobeWillow', pal: 'kamuroGold', scale: 1.58, startShift: -16,
     twinType: 'kamuroWillow', twinPal: 'amberCopper', twinLat: 66 },
-  { beatT: 21.43, flight: 0.72, dist: 172, lat: 70, up: 14, type: 'chrysanthemum', pal: 'crimsonGold', scale: 1.50, startShift: 18,
+  { beatT: 20.48, flight: 0.70, dist: 172, lat: 72, up: 18, type: 'chrysanthemum', pal: 'emeraldGold', scale: 1.52, startShift: 18,
+    twinType: 'spiralGalaxy', twinPal: 'amethystGold', twinLat: -72 },
+  { beatT: 21.43, flight: 0.72, dist: 168, lat: 70, up: 12, type: 'chrysanthemum', pal: 'crimsonGold', scale: 1.56, startShift: 18,
     twinType: 'spiralGalaxy', twinPal: 'amethystGold', twinLat: -68 },
-  { beatT: 22.86, flight: 0.72, dist: 182, lat: -74, up: 18, type: 'kamuroWillow', pal: 'kamuroGold', scale: 1.56, startShift: -18,
-    twinType: 'chrysanthemum', twinPal: 'titaniumWhite', twinLat: 74 },
+  { beatT: 22.38, flight: 0.70, dist: 174, lat: -76, up: 22, type: 'peonyRing', pal: 'sapphireCyan', scale: 1.54, startShift: -18,
+    twinType: 'kamuroWillow', twinPal: 'kamuroGold', twinLat: 76 },
+  { beatT: 22.86, flight: 0.72, dist: 178, lat: -72, up: 16, type: 'kamuroWillow', pal: 'kamuroGold', scale: 1.60, startShift: -18,
+    twinType: 'chrysanthemum', twinPal: 'titaniumWhite', twinLat: 72 },
 
   // === ACT 5 (24.29s - 30.025s): BOLD HEITI `2027` + FULL-SCREEN JAPANESE SHAKU-DAMA (假消散 -> 满屏金雨二次点亮整个天空!) ===
   // Beat #50 (24.29s): 4 blazing curved golden-white beams climb from the bay waterline -> Beat #52 (`25.24s`) BOLD `2027`!
@@ -134,7 +142,7 @@ const BEAT_CUES = [
   // 25.60s: COLOSSAL Stage-1 Shaku-dama (`dist = 185u, scale = 1.78`) expands slowly & dims (`26.6–27.08s`),
   // THEN ON BEAT #56 (`27.14s` HUGE KICK!), 96 (mobile 56) HUGE FULL-SCREEN JITTERED CLUSTERS + 12,500 CRACKLE CLOUD
   // ERUPT SIMULTANEOUSLY EDGE-TO-EDGE IN BREATHTAKING ROMANTIC LIQUID GOLD (ZERO visible grid, ZERO whiteout over `2027`!)
-  { beatT: 25.60, flight: 0.72, finaleShaku: true, dist: 185, lat: 0, up: 12, scale: 1.78 },
+  { beatT: 25.60, flight: 0.72, finaleShaku: true, dist: 148, lat: 0, up: 10, scale: 1.88 },
   { beatT: 27.14, flight: 0.0, beat2027PunchOnly: true, heavy: true, punch: 1.15 },
 ];
 
@@ -394,13 +402,13 @@ export class FPVDroneDirector {
     horizFwd.normalize();
     const horizRight = new THREE.Vector3().crossVectors(horizFwd, this._up).normalize();
 
-    const dist = 166;
+    const dist = 118;
     const vFovRad = THREE.MathUtils.degToRad(76);
     const visH = 2 * dist * Math.tan(vFovRad * 0.5);
     const visW = visH * Math.max(0.80, this.camera.aspect);
-    const scaleByW = (visW * 0.72) / 112.0;
-    const scaleByH = (visH * 0.34) / 42.0;
-    const adaptiveScale = THREE.MathUtils.clamp(Math.min(scaleByW, scaleByH), 0.95, 1.56);
+    const scaleByW = (visW * 0.84) / 112.0;
+    const scaleByH = (visH * 0.56) / 42.0;
+    const adaptiveScale = THREE.MathUtils.clamp(Math.min(scaleByW, scaleByH), 0.98, 1.90);
 
     const origin = this.camera.position.clone();
     const center = origin.clone().addScaledVector(horizFwd, dist);
@@ -772,10 +780,10 @@ export class FPVDroneDirector {
       if (isFinale && this.finaleAnchor) {
         desiredPos = this.manual2027Timer > 0 ? this.curPos.clone() : pose.pos.clone();
         if (this.loopTime >= 24.25 && this.finaleBasis) {
-          // Graceful slow backward + gentle horizontal cinema parallax glide while keeping `2027` dead-center!
+          // Gentle emotional slow push-in toward `2027` (never shrinks away on 2K/4K screens!)
           const dtFin = Math.max(0, this.loopTime - 24.29);
-          desiredPos.addScaledVector(this.finaleBasis.fwd, -dtFin * 3.8);
-          desiredPos.addScaledVector(this.finaleBasis.right, Math.sin(dtFin * 0.52) * 8.5);
+          desiredPos.addScaledVector(this.finaleBasis.fwd, dtFin * 1.6);
+          desiredPos.addScaledVector(this.finaleBasis.right, Math.sin(dtFin * 0.52) * 6.5);
         }
       } else {
         desiredPos = pose.pos.clone().addScaledVector(pose.baseRight, this.steerX * 6.0);

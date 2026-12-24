@@ -101,11 +101,11 @@ class FPVFireworksApp {
       new THREE.Vector2(window.innerWidth, window.innerHeight),
       0.48,
       0.52,
-      0.56
+      0.54
     );
-    // Soften high-pass knee from default 0.01 (harsh binary edge) -> 0.28 so pinpoint sparks & stars never bloom into squares!
+    // Balanced knee (`0.12`): restores full luminous firework bloom while preventing harsh square halos on pinpoints!
     if (this.bloomPass.highPassUniforms && this.bloomPass.highPassUniforms.smoothWidth) {
-      this.bloomPass.highPassUniforms.smoothWidth.value = 0.28;
+      this.bloomPass.highPassUniforms.smoothWidth.value = 0.12;
     }
     this.composer.addPass(this.bloomPass);
     this.bloomPass.setSize(window.innerWidth, window.innerHeight);

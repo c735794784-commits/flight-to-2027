@@ -23,20 +23,20 @@ const DEFAULT_PHOTO_URLS = [
 // - Phase 3 (Beats 44..49, 1-beat kick rush): 21.43, 21.90 (kick), 22.38 (REF 22.40), 22.86, 23.33 (REF 23.37), 23.81
 // - Clean beat-locked exit right on Beat #50 (`24.29s`) -> reveals 4 RISING BEAMS -> Beat #52 (`25.24s`) GIANT 2027!
 const MONTAGE_CUTS = [
-  { t: 15.71, motion: 'punchIn', flash: true },   // Beat #32 (Bar downbeat & REF_CUT 15.77s!)
-  { t: 16.66, motion: 'snapIn', flash: true },    // Beat #34 (2-beat groove)
-  { t: 17.62, motion: 'slideL', flash: false },   // Beat #36 (2-beat groove)
-  { t: 18.57, motion: 'punchIn', flash: true },   // Beat #38 (REF_CUT 18.60s!)
-  { t: 19.52, motion: 'snapOut', flash: true },   // Beat #40 (Bar downbeat — doubles to 1-beat tempo!)
-  { t: 20.00, motion: 'slideR', flash: false },   // Beat #41
-  { t: 20.48, motion: 'punchIn', flash: true },   // Beat #42 (Exact 20.45s snare peak!)
-  { t: 20.95, motion: 'snapIn', flash: false },   // Beat #43
-  { t: 21.43, motion: 'snapOut', flash: true },   // Beat #44
-  { t: 21.90, motion: 'punchIn', flash: true },   // Beat #45 (Exact 21.88s HUGE kick!)
-  { t: 22.38, motion: 'slideL', flash: true },    // Beat #46 (REF_CUT 22.40s!)
-  { t: 22.86, motion: 'snapIn', flash: false },   // Beat #47
-  { t: 23.33, motion: 'punchIn', flash: true },   // Beat #48 (Bar downbeat, 23.30s kick & REF_CUT 23.37s!)
-  { t: 23.81, motion: 'finalSnap', flash: true }, // Beat #49 -> cleanly exits at Beat #50 (24.29s)!
+  { t: 15.71, motion: 'punchIn', tilt: 'punch', flash: true },   // Beat #32 (Bar downbeat & REF_CUT 15.77s!)
+  { t: 16.66, motion: 'snapIn', tilt: 'l', flash: true },        // Beat #34 (2-beat groove)
+  { t: 17.62, motion: 'slideL', tilt: 'r', flash: false },       // Beat #36 (2-beat groove)
+  { t: 18.57, motion: 'punchIn', tilt: 'c', flash: true },       // Beat #38 (REF_CUT 18.60s!)
+  { t: 19.52, motion: 'snapOut', tilt: 'l', flash: true },       // Beat #40 (Bar downbeat — doubles to 1-beat tempo!)
+  { t: 20.00, motion: 'slideR', tilt: 'r', flash: false },       // Beat #41
+  { t: 20.48, motion: 'punchIn', tilt: 'punch', flash: true },   // Beat #42 (Exact 20.45s snare peak!)
+  { t: 20.95, motion: 'snapIn', tilt: 'l', flash: false },       // Beat #43
+  { t: 21.43, motion: 'snapOut', tilt: 'r', flash: true },       // Beat #44
+  { t: 21.90, motion: 'punchIn', tilt: 'punch', flash: true },   // Beat #45 (Exact 21.88s HUGE kick!)
+  { t: 22.38, motion: 'slideL', tilt: 'l', flash: true },        // Beat #46 (REF_CUT 22.40s!)
+  { t: 22.86, motion: 'snapIn', tilt: 'r', flash: false },       // Beat #47
+  { t: 23.33, motion: 'punchIn', tilt: 'c', flash: true },       // Beat #48 (Bar downbeat, 23.30s kick & REF_CUT 23.37s!)
+  { t: 23.81, motion: 'finalSnap', tilt: 'final', flash: true }, // Beat #49 -> cleanly exits at Beat #50 (24.29s)!
 ];
 
 export const MONTAGE_START = 15.71;
@@ -238,31 +238,360 @@ async function compressUploadedPhoto(file, maxSide = 1280, quality = 0.85) {
 
 export class CinemaPhotoMontage {
   constructor() {
+    this.backdropEl = document.getElementById('montage-backdrop');
+    this.bgStackEl = document.getElementById('montage-bg-stack');
     this.layer = document.getElementById('photo-montage');
     this.frameEl = document.getElementById('montage-frame');
     this.stackEl = document.getElementById('montage-stack');
     this.leakEl = document.getElementById('montage-leak');
+    this.bridgeEl = document.getElementById('montage-bridge');
     this.counterEl = document.getElementById('montage-index');
+    this.emberCanvas = document.getElementById('montage-embers');
+    this.emberCtx = this.emberCanvas ? this.emberCanvas.getContext('2d') : null;
+    this._embers = [];
+    this._rushBokeh = [];
+    this._heroBokeh = [];
+    this._emberRaf = 0;
+    this._emberPulse = 0;
+    this._emberLastT = 0;
+    this._inOutro = false;
+    this._outroAlpha = 1;
+    this._warp = 0;
+    this._bridgeFired = false;
 
     this.urls = [...DEFAULT_PHOTO_URLS];
     this.imgNodes = [];
+    this.bgNodes = [];
     this.focalInfo = [];
     this.activeCutIdx = -1;
     this._lastShownIdx = -1;
     this.active = false;
+    this._dominantOrient = 'landscape';
     this._buildGen = 0;
     this._buildImageStack();
-    window.addEventListener('resize', () => this._reapplyAllPositions());
+    this._initEmbers();
+    window.addEventListener('resize', () => {
+      this._reapplyAllPositions();
+      this._resizeEmbers();
+    });
+  }
+
+  _resizeEmbers() {
+    if (!this.emberCanvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    this._emberW = window.innerWidth;
+    this._emberH = window.innerHeight;
+    this.emberCanvas.width = Math.max(1, Math.round(this._emberW * dpr));
+    this.emberCanvas.height = Math.max(1, Math.round(this._emberH * dpr));
+    if (this.emberCtx) this.emberCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  _makeBokehSprite(r, gr, b, ringed) {
+    const S = 256;
+    const c = S * 0.5;
+    const cvs = document.createElement('canvas');
+    cvs.width = S;
+    cvs.height = S;
+    const ctx = cvs.getContext('2d');
+    const rg = ctx.createRadialGradient(c, c, 0, c, c, c);
+    if (ringed) {
+      // Softened vintage fast f/1.0 cinema bokeh — delicate airy halo instead of harsh bubble line!
+      rg.addColorStop(0.0, `rgba(255, 252, 244, 0.24)`);
+      rg.addColorStop(0.46, `rgba(${r}, ${gr}, ${b}, 0.30)`);
+      rg.addColorStop(0.74, `rgba(${r}, ${gr}, ${b}, 0.42)`);
+      rg.addColorStop(0.83, `rgba(${r}, ${gr}, ${b}, 0.50)`);
+      rg.addColorStop(0.92, `rgba(${r}, ${gr}, ${b}, 0.16)`);
+      rg.addColorStop(1.0, `rgba(${r}, ${gr}, ${b}, 0)`);
+    } else {
+      // Ultra-creamy lush out-of-focus foreground light sphere for close-to-lens rush-through!
+      rg.addColorStop(0.0, `rgba(255, 252, 246, 0.62)`);
+      rg.addColorStop(0.36, `rgba(${r}, ${gr}, ${b}, 0.44)`);
+      rg.addColorStop(0.72, `rgba(${r}, ${gr}, ${b}, 0.14)`);
+      rg.addColorStop(1.0, `rgba(${r}, ${gr}, ${b}, 0)`);
+    }
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.arc(c, c, c, 0, Math.PI * 2);
+    ctx.fill();
+    return cvs;
+  }
+
+  _spawnRushOrb(i, staggerZ) {
+    // Bias trajectories outward diagonally so giant orbs sweep dramatically past left/right/top/bottom lens edges!
+    const baseAng = (i * 2.39996) + (Math.random() - 0.5) * 0.42;
+    return {
+      dx: Math.cos(baseAng) * (0.48 + Math.random() * 0.34),
+      dy: Math.sin(baseAng) * (0.36 + Math.random() * 0.30),
+      z: staggerZ !== undefined ? staggerZ : 0.08 + Math.random() * 0.18,
+      vz: 0.24 + Math.random() * 0.18,
+      baseR: 118 + Math.random() * 108, // expands to ~220-310px radius (440-620px diameter!) near the lens!
+      spriteIdx: i % 4,
+      ringed: i % 3 === 0,
+      alpha: 0.22 + Math.random() * 0.16,
+      ph: Math.random() * Math.PI * 2,
+      sway: 10 + Math.random() * 18,
+    };
+  }
+
+  _initEmbers() {
+    this._resizeEmbers();
+    this._embers = [];
+    this._rushBokeh = [];
+    this._heroBokeh = [];
+    const colors = [
+      [255, 226, 152], // champagne gold
+      [255, 186, 118], // warm amber-peach
+      [255, 168, 206], // soft rose pink
+      [158, 232, 255], // luminous ice cyan
+    ];
+    this._bokehSprites = colors.map(([r, gr, b]) => ({
+      ringed: this._makeBokehSprite(r, gr, b, true),
+      soft: this._makeBokehSprite(r, gr, b, false),
+    }));
+
+    // 1) 14 MASSIVE 3D fly-through orbs rushing right past & enveloping the camera lens!
+    for (let i = 0; i < 14; i++) {
+      this._rushBokeh.push(this._spawnRushOrb(i, 0.14 + (i / 14) * 1.48));
+    }
+
+    // 2) 12 medium parallax bokeh orbs for overlapping depth layers
+    for (let i = 0; i < 12; i++) {
+      this._heroBokeh.push({
+        x: Math.random(),
+        y: Math.random(),
+        vx: (Math.random() - 0.5) * 0.032,
+        vy: -0.018 - Math.random() * 0.030,
+        r: 26 + Math.random() * 38,
+        spriteIdx: i % colors.length,
+        ringed: i % 2 === 0,
+        alpha: 0.24 + Math.random() * 0.18,
+        ph: Math.random() * Math.PI * 2,
+        twSpd: 1.0 + Math.random() * 1.4,
+      });
+    }
+
+    // 3) Crisp rim sparks + falling firework light streaks hugging frame & outer wings
+    for (let i = 0; i < 58; i++) {
+      const col = i < 46 ? colors[i % 2] : colors[i % colors.length];
+      this._embers.push({
+        kind: i < 46 ? 'rim' : 'streak',
+        edge: i % 4,
+        u: Math.random(),
+        spread: (Math.random() - 0.5) * 76,
+        x: Math.random(),
+        y: Math.random(),
+        vy: 0.032 + Math.random() * 0.075,
+        vx: (Math.random() - 0.5) * 0.014,
+        r: i < 46 ? 1.1 + Math.pow(Math.random(), 2.0) * 2.5 : 1.4 + Math.random() * 1.1,
+        ph: Math.random() * Math.PI * 2,
+        spd: 1.5 + Math.random() * 2.6,
+        col,
+        tail: 22 + Math.random() * 36,
+      });
+    }
+  }
+
+  _startEmbers() {
+    if (this._emberRaf || !this.emberCtx) return;
+    this._emberLastT = performance.now();
+    const tick = (now) => {
+      if (!this.active && !this._inOutro) {
+        this._emberRaf = 0;
+        if (this.emberCtx) this.emberCtx.clearRect(0, 0, this._emberW, this._emberH);
+        return;
+      }
+      const dt = Math.min(0.05, Math.max(0.004, (now - this._emberLastT) * 0.001));
+      this._emberLastT = now;
+      this._emberPulse = Math.max(0, this._emberPulse - dt * 2.8);
+      if (this._inOutro) {
+        this._warp = Math.min(2.8, this._warp + dt * 4.2);
+        this._outroAlpha = Math.max(0, this._outroAlpha - dt * 1.18);
+        if (this._outroAlpha <= 0.005) {
+          this._inOutro = false;
+          this._warp = 0;
+          this._outroAlpha = 1;
+          this._emberRaf = 0;
+          if (this.emberCtx) this.emberCtx.clearRect(0, 0, this._emberW, this._emberH);
+          return;
+        }
+      } else {
+        this._warp = Math.max(0, this._warp - dt * 3.0);
+        this._outroAlpha = 1;
+      }
+      this._drawEmbers(now * 0.001, dt);
+      this._emberRaf = requestAnimationFrame(tick);
+    };
+    this._emberRaf = requestAnimationFrame(tick);
+  }
+
+  _drawEmbers(t, dt) {
+    const g = this.emberCtx;
+    const W = this._emberW || window.innerWidth;
+    const H = this._emberH || window.innerHeight;
+    g.clearRect(0, 0, W, H);
+    const rect = this.frameEl ? this.frameEl.getBoundingClientRect() : null;
+    const fx = rect ? rect.left : W * 0.35;
+    const fy = rect ? rect.top : H * 0.14;
+    const fw = rect ? rect.width : W * 0.30;
+    const fh = rect ? rect.height : H * 0.70;
+    const cx = fx + fw * 0.5;
+    const cy = H * 0.48;
+    const faceY = fy + fh * 0.36;
+    const boost = 1.0 + this._emberPulse * 0.52;
+    const scaleR = Math.max(0.65, Math.min(1.5, Math.min(W, H) / 720));
+    const speedMul = 1.0 + this._warp * 1.65;
+    const masterA = this._outroAlpha;
+
+    // Pass 1: MASSIVE 3D fly-through bokeh rushing right toward & past the lens (swept-past / penetrated feel!)
+    for (let i = 0; i < this._rushBokeh.length; i++) {
+      const b = this._rushBokeh[i];
+      b.z += b.vz * speedMul * dt;
+      if (b.z > 1.72) {
+        this._rushBokeh[i] = this._spawnRushOrb(i);
+        continue;
+      }
+      // Exponential perspective expansion as the orb rushes up close to the camera!
+      const spread = Math.pow(b.z, 1.32);
+      const px = cx + b.dx * spread * W * 0.92 + Math.sin(t * 0.55 + b.ph) * b.sway;
+      const py = cy + b.dy * spread * H * 0.95 + Math.cos(t * 0.42 + b.ph) * b.sway * 0.65;
+      const rad = b.baseR * scaleR * (0.28 + b.z * b.z * 0.72) * (1.0 + this._emberPulse * 0.08 + this._warp * 0.14);
+
+      // Smooth optical birth (z: 0.08->0.36) and dreamy brush-past vanish (z: 1.26->1.72)
+      const fadeIn = Math.min(1, Math.max(0, (b.z - 0.08) / 0.28));
+      const fadeOut = Math.min(1, Math.max(0, (1.72 - b.z) / 0.46));
+      const lifeA = fadeIn * fadeOut;
+
+      // Gentle face-safe attenuation so even giant spheres brushing over her stay delicate & transparent!
+      const fdx = (px - cx) / Math.max(1, fw * 0.48);
+      const fdy = (py - faceY) / Math.max(1, fh * 0.36);
+      const faceD = Math.sqrt(fdx * fdx + fdy * fdy);
+      const faceAtten = this._inOutro ? 1.0 : (faceD < 1.0 ? 0.28 + 0.72 * (faceD * faceD) : 1.0);
+
+      const a = Math.min(0.56, b.alpha * lifeA * boost * faceAtten * masterA);
+      if (a <= 0.012 || rad < 6) continue;
+
+      const sp = this._bokehSprites[b.spriteIdx];
+      g.globalAlpha = a;
+      g.drawImage(b.ringed ? sp.ringed : sp.soft, px - rad, py - rad, rad * 2, rad * 2);
+    }
+
+    // Pass 2: Mid-size drifting parallax bokeh orbs
+    for (let i = 0; i < this._heroBokeh.length; i++) {
+      const b = this._heroBokeh[i];
+      b.x += b.vx * speedMul * dt;
+      b.y += b.vy * speedMul * dt;
+      const rad = b.r * scaleR * (1.0 + this._emberPulse * 0.14);
+      const mx = (rad + 20) / Math.max(1, W);
+      const my = (rad + 20) / Math.max(1, H);
+      if (b.x < -mx) b.x = 1 + mx;
+      if (b.x > 1 + mx) b.x = -mx;
+      if (b.y < -my) b.y = 1 + my;
+      if (b.y > 1 + my) b.y = -my;
+
+      const px = b.x * W + Math.sin(t * 0.45 + b.ph) * 8;
+      const py = b.y * H + Math.cos(t * 0.38 + b.ph) * 6;
+      const fdx = (px - cx) / Math.max(1, fw * 0.46);
+      const fdy = (py - faceY) / Math.max(1, fh * 0.34);
+      const faceD = Math.sqrt(fdx * fdx + fdy * fdy);
+      const faceAtten = this._inOutro ? 1.0 : (faceD < 1.0 ? 0.32 + 0.68 * (faceD * faceD) : 1.0);
+      const tw = 0.72 + 0.28 * Math.sin(t * b.twSpd + b.ph);
+      const a = Math.min(0.58, b.alpha * tw * boost * faceAtten * masterA);
+      if (a <= 0.015) continue;
+
+      const sp = this._bokehSprites[b.spriteIdx];
+      g.globalAlpha = a;
+      g.drawImage(b.ringed ? sp.ringed : sp.soft, px - rad, py - rad, rad * 2, rad * 2);
+    }
+    g.globalAlpha = 1;
+
+    // Pass 3: Fine crisp sparks kissing the dark bezel + falling firework streaks in wings
+    if (masterA < 0.05) return;
+    for (let i = 0; i < this._embers.length; i++) {
+      const e = this._embers[i];
+      const tw = (0.48 + 0.52 * Math.sin(t * e.spd + e.ph)) * boost;
+      let px, py;
+
+      if (e.kind === 'rim') {
+        e.u = (e.u + dt * 0.024 * (i % 2 === 0 ? 1 : -1) + 1) % 1;
+        const j = Math.sin(t * 1.1 + e.ph) * 14;
+        if (e.edge === 0) { px = fx + (e.u * 1.08 - 0.04) * fw; py = fy + e.spread * 0.45 + j * 0.4; }
+        else if (e.edge === 1) { px = fx + (e.u * 1.08 - 0.04) * fw; py = fy + fh + e.spread * 0.45 + j * 0.4; }
+        else if (e.edge === 2) { px = fx + e.spread * 0.58 + j * 0.4; py = fy + (e.u * 1.06 - 0.03) * fh; }
+        else { px = fx + fw + e.spread * 0.58 + j * 0.4; py = fy + (e.u * 1.06 - 0.03) * fh; }
+      } else {
+        e.y += e.vy * dt * 1.85;
+        e.x += e.vx * dt;
+        if (e.y > 1.08) { e.y = -0.06; e.x = Math.random(); }
+        if (e.x < -0.05 || e.x > 1.05) e.x = Math.random();
+        const isLeft = i % 2 === 0;
+        const margin = Math.max(40, (W - fw) * 0.48);
+        px = isLeft ? e.x * margin : W - e.x * margin;
+        py = e.y * H;
+        if (!this._inOutro && Math.abs(px - cx) < fw * 0.50 && py > fy && py < fy + fh) continue;
+      }
+
+      const [r, gr, b] = e.col;
+      const a = Math.min(0.95, (e.kind === 'streak' ? 0.72 : 0.56) * tw * masterA);
+      if (e.kind === 'streak') {
+        const lg = g.createLinearGradient(px, py, px - e.vx * 240, py - e.tail);
+        lg.addColorStop(0, `rgba(255, 248, 224, ${a})`);
+        lg.addColorStop(1, `rgba(${r}, ${gr}, ${b}, 0)`);
+        g.strokeStyle = lg;
+        g.lineWidth = e.r;
+        g.lineCap = 'round';
+        g.beginPath();
+        g.moveTo(px, py);
+        g.lineTo(px - e.vx * 240, py - e.tail);
+        g.stroke();
+      }
+      const rad = e.r * 3.2;
+      const rg = g.createRadialGradient(px, py, 0, px, py, rad);
+      rg.addColorStop(0, `rgba(255, 255, 246, ${a})`);
+      rg.addColorStop(0.28, `rgba(${r}, ${gr}, ${b}, ${a * 0.65})`);
+      rg.addColorStop(1, `rgba(${r}, ${gr}, ${b}, 0)`);
+      g.fillStyle = rg;
+      g.beginPath();
+      g.arc(px, py, rad, 0, Math.PI * 2);
+      g.fill();
+    }
   }
 
   _getFrameAspect() {
     const isMobile = window.innerWidth <= 760;
-    return isMobile ? 2 / 3 : 4 / 3;
+    if (isMobile) return 2 / 3;
+    return this._dominantOrient === 'portrait' ? 3 / 4 : 4 / 3;
+  }
+
+  _updateDominantOrientation() {
+    let loaded = 0;
+    let portrait = 0;
+    for (let i = 0; i < this.focalInfo.length; i++) {
+      const pt = this.focalInfo[i];
+      if (!pt) continue;
+      loaded++;
+      if (pt.aspect < 0.94) portrait++;
+    }
+    if (loaded === 0) return;
+    const next = portrait / loaded >= 0.5 ? 'portrait' : 'landscape';
+    const changed = next !== this._dominantOrient;
+    this._dominantOrient = next;
+    if (this.layer) this.layer.classList.toggle('is-portrait-set', next === 'portrait');
+    if (changed) this._reapplyAllPositions();
   }
 
   _applyPosition(im, pt) {
     if (!pt) return;
-    const { xPct, yPct } = computeFramePosition(pt, this._getFrameAspect());
+    const frameAspect = this._getFrameAspect();
+    const mismatch = Math.max(pt.aspect / frameAspect, frameAspect / pt.aspect);
+    if (mismatch > 1.38) {
+      // Extreme aspect ratio (e.g. ultra-tall 9:20 phone screenshot): preserve 100% of content without heavy crop!
+      im.style.objectFit = 'contain';
+      im.style.objectPosition = '50% 50%';
+      im.style.transformOrigin = '50% 50%';
+      return;
+    }
+    im.style.objectFit = 'cover';
+    const { xPct, yPct } = computeFramePosition(pt, frameAspect);
     im.style.objectPosition = `${xPct}% ${yPct}%`;
     im.style.transformOrigin = `${xPct}% ${yPct}%`;
   }
@@ -276,7 +605,9 @@ export class CinemaPhotoMontage {
   _buildImageStack() {
     const gen = ++this._buildGen;
     this.stackEl.innerHTML = '';
+    if (this.bgStackEl) this.bgStackEl.innerHTML = '';
     this.focalInfo = [];
+    this.bgNodes = [];
     this.imgNodes = this.urls.map((url, i) => {
       const im = document.createElement('img');
       im.className = 'montage-img';
@@ -287,6 +618,7 @@ export class CinemaPhotoMontage {
         detectSmartFocalPoint(im).then((pt) => {
           if (gen !== this._buildGen) return;
           this.focalInfo[i] = pt;
+          this._updateDominantOrientation();
           this._applyPosition(im, pt);
         });
       };
@@ -297,6 +629,17 @@ export class CinemaPhotoMontage {
       if (im.decode) im.decode().catch(() => {});
 
       this.stackEl.appendChild(im);
+
+      if (this.bgStackEl) {
+        const bg = document.createElement('img');
+        bg.className = 'montage-bg-img';
+        bg.alt = '';
+        bg.decoding = 'async';
+        bg.src = url;
+        this.bgStackEl.appendChild(bg);
+        this.bgNodes.push(bg);
+      }
+
       return im;
     });
   }
@@ -315,18 +658,45 @@ export class CinemaPhotoMontage {
   reset() {
     this.activeCutIdx = -1;
     this._lastShownIdx = -1;
-    this._setActive(false);
+    this._bridgeFired = false;
+    this._inOutro = false;
+    this._warp = 0;
+    this._outroAlpha = 1;
+    if (this.bridgeEl) this.bridgeEl.classList.remove('firing');
+    this._setActive(false, true);
   }
 
-  _setActive(on) {
-    if (this.active === on) return;
+  _setActive(on, immediate = false) {
+    if (this.active === on && !immediate) return;
+    const wasActive = this.active;
     this.active = on;
     this.layer.classList.toggle('active', on);
+    if (this.backdropEl) this.backdropEl.classList.toggle('active', on);
     document.body.classList.toggle('montage-mode', on);
-    if (!on) {
+    if (on) {
+      this._inOutro = false;
+      this._outroAlpha = 1;
+      this._warp = 0;
+      this._startEmbers();
+    } else if (immediate || !wasActive) {
+      this._inOutro = false;
+      this._warp = 0;
+      this._outroAlpha = 1;
+      if (this._emberRaf) cancelAnimationFrame(this._emberRaf);
+      this._emberRaf = 0;
+      if (this.emberCtx) this.emberCtx.clearRect(0, 0, this._emberW, this._emberH);
+      if (this.frameEl) this.frameEl.className = 'montage-frame';
       this.imgNodes.forEach((im) => {
         im.className = 'montage-img';
       });
+      this.bgNodes.forEach((bg) => {
+        bg.className = 'montage-bg-img';
+      });
+    } else {
+      // Silky fly-through outro: keep giant rushing bokeh accelerating into 2027 while fading out smoothly!
+      this._inOutro = true;
+      this._outroAlpha = 1;
+      this._startEmbers();
     }
   }
 
@@ -341,11 +711,22 @@ export class CinemaPhotoMontage {
       } else {
         im.className = 'montage-img';
       }
+      const bg = this.bgNodes[i];
+      if (bg) {
+        bg.className = i === targetIdx ? 'montage-bg-img is-current' : 'montage-bg-img';
+      }
+    }
+
+    if (this.frameEl) {
+      this.frameEl.className = 'montage-frame';
+      void this.frameEl.offsetWidth;
+      this.frameEl.classList.add(`card-tilt-${cut.tilt || 'c'}`);
     }
 
     this.counterEl.textContent = `${String(cutIdx + 1).padStart(2, '0')} / ${String(MONTAGE_CUTS.length).padStart(2, '0')}`;
 
     if (cut.flash) {
+      this._emberPulse = 1.0;
       this.leakEl.classList.remove('flash');
       void this.leakEl.offsetWidth;
       this.leakEl.classList.add('flash');
@@ -354,9 +735,26 @@ export class CinemaPhotoMontage {
 
   update(loopTime, isFreeMode = false) {
     const t = loopTime + VISUAL_LEAD_SEC;
-    if (isFreeMode || t < MONTAGE_START || loopTime >= MONTAGE_END) {
-      this._setActive(false);
+    if (isFreeMode || t < MONTAGE_START) {
+      this._bridgeFired = false;
+      if (this.bridgeEl) this.bridgeEl.classList.remove('firing');
+      this._setActive(false, true);
       if (t < MONTAGE_START) this.activeCutIdx = -1;
+      return;
+    }
+
+    // Trigger warm golden optical flare bridge right before MONTAGE_END so Photo #14 melts smoothly into 2027!
+    if (loopTime >= MONTAGE_END - 0.14 && loopTime < MONTAGE_END + 0.35 && !this._bridgeFired) {
+      this._bridgeFired = true;
+      if (this.bridgeEl) {
+        this.bridgeEl.classList.remove('firing');
+        void this.bridgeEl.offsetWidth;
+        this.bridgeEl.classList.add('firing');
+      }
+    }
+
+    if (loopTime >= MONTAGE_END) {
+      this._setActive(false, false);
       return;
     }
 

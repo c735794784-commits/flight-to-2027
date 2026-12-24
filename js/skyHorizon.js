@@ -345,7 +345,7 @@ export class NightSkyHorizon {
           }
           float mask = 1.0 - smoothstep(0.14, 0.45, d);
           // Keep distant stars crisp & luminous yet cleanly below hard bloom cutoff (ZERO square star boxes!)
-          gl_FragColor = vec4(vColor * (0.48 + vGlint * 0.08), (core + halo + crossStar) * mask * vAlpha);
+          gl_FragColor = vec4(vColor * (0.62 + vGlint * 0.08), (core + halo + crossStar) * mask * vAlpha);
         }
       `,
     });
