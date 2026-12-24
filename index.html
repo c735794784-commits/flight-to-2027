@@ -22,20 +22,28 @@
   </script>
 </head>
 <body>
-  <!-- Beat-Synced Cinema-Edit Photo Flash Montage Layer (soft-feathered cinema memory melting into live defocused fireworks!) -->
+  <!-- Beat-Synced A+B Cinema Montage: B same-photo dark ambient wash + A crisp 3D-tilting film card + unblurred screen-blended 3D fireworks! -->
+  <div id="montage-backdrop" aria-hidden="true">
+    <div id="montage-bg-stack"></div>
+    <div class="montage-bg-scrim"></div>
+  </div>
   <div id="photo-montage" aria-hidden="true">
     <div class="montage-frame" id="montage-frame">
-      <div id="montage-stack"></div>
-      <div class="montage-grade"></div>
+      <div class="montage-window">
+        <div id="montage-stack"></div>
+        <div class="montage-grade"></div>
+      </div>
     </div>
-    <div id="montage-index" class="montage-index">01 / 14</div>
   </div>
-  <div id="montage-leak" aria-hidden="true"></div>
 
-  <!-- Live 3D Fireworks Stage (blends luminous sparks on top of photos during montage!) -->
+  <!-- Live 3D Fireworks Stage (screen-blends crisp unblurred fireworks around & kissing the film card during montage!) -->
   <main id="stage" aria-label="穿梭机多角度飞越烟花与 2027 实时舞台"></main>
-  <div class="cinema-vignette"></div>
+  <canvas id="montage-embers" aria-hidden="true"></canvas>
   <div id="beat-pulse"></div>
+  <div class="cinema-vignette"></div>
+  <div id="montage-leak" aria-hidden="true"></div>
+  <div id="montage-bridge" aria-hidden="true"></div>
+  <div id="montage-index" class="montage-index" aria-hidden="true">01 / 14</div>
 
   <div id="hud">
     <div class="top-left">
