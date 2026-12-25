@@ -1,4 +1,11 @@
 <!doctype html>
+<!--
+  SPDX-License-Identifier: CC-BY-NC-SA-4.0
+  Project: 2027 跨年烟火大会 (flight-to-2027)
+  Author: 吮指原味小p (cccwinp) — https://v.douyin.com/0xs1NcfouF0/
+  Repo: https://github.com/cccwinp/flight-to-2027
+  Non-commercial use only. Keep author attribution & LICENSE notice intact.
+-->
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
@@ -66,14 +73,6 @@
 
     <div id="status-toast"></div>
 
-    <div id="gesture-pip">
-      <div class="gesture-view">
-        <video id="gesture-video" playsinline muted></video>
-        <canvas id="gesture-canvas" width="160" height="110"></canvas>
-      </div>
-      <div id="gesture-badge">等待识别手掌</div>
-    </div>
-
     <nav class="mini-dock" aria-label="互动控制">
       <button id="btn-mode" class="pill-btn" type="button" title="切换巡航 / 自由飞 (V)">巡航</button>
       <button id="btn-salvo" class="pill-btn" type="button" title="齐射烟花 (F)">齐射</button>
@@ -86,7 +85,18 @@
     </nav>
   </div>
 
-  <button id="hud-restore" class="pill-btn" type="button">显示控制 (H)</button>
+  <div id="gesture-pip">
+    <div class="gesture-view">
+      <video id="gesture-video" playsinline muted></video>
+      <canvas id="gesture-canvas" width="160" height="110"></canvas>
+    </div>
+    <div id="gesture-badge">等待识别手掌</div>
+  </div>
+
+  <div id="pure-controls">
+    <button id="btn-pip-pure" class="pill-btn" type="button" title="沉浸模式下开关手势小框 (P)">手势框 (P)</button>
+    <button id="hud-restore" class="pill-btn" type="button">显示控制 (H)</button>
+  </div>
   <a id="author-credit" class="author-credit" href="https://v.douyin.com/0xs1NcfouF0/" target="_blank" rel="noopener noreferrer" title="原作者抖音主页">by 吮指原味小p</a>
 
   <script type="module" src="./js/main.js"></script>
