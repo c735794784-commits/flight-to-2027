@@ -597,7 +597,7 @@ body.pure-mode.gesture-active #btn-pip-pure {
   display: inline-block;
 }
 
-/* Subtle original author mark (stays visible even in H pure/recording mode; zero intrusion!) */
+/* Subtle original author mark (visible normally; fades out cleanly in H pure/recording mode!) */
 .author-credit {
   position: fixed;
   left: max(20px, env(safe-area-inset-left));
@@ -609,8 +609,13 @@ body.pure-mode.gesture-active #btn-pip-pure {
   color: rgba(255, 246, 226, 0.34);
   text-decoration: none;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
-  transition: color 0.25s ease;
+  transition: opacity 0.35s ease, color 0.25s ease;
   pointer-events: auto;
+}
+
+body.pure-mode .author-credit {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .author-credit:hover {
