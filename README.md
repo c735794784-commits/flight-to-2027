@@ -17,6 +17,9 @@
 <a href="https://v.douyin.com/0xs1NcfouF0/">
   <img alt="Douyin" src="https://img.shields.io/badge/抖音-吮指原味小p-d9b36c?style=flat-square&labelColor=11131a" />
 </a>
+<a href="https://github.com/cccwinp/flight-to-2027">
+  <img alt="Views" src="https://hits.sh/github.com/cccwinp/flight-to-2027.svg?style=flat-square&label=views&color=d9b36c&labelColor=11131a" />
+</a>
 
 <br/>
 <br/>
@@ -24,6 +27,8 @@
 <a href="https://cccwinp.github.io/flight-to-2027/">
   <img src="./docs/03-finale-2027.png" width="100%" alt="2027 跨年烟火大会 · 满屏金色四尺玉终场" />
 </a>
+
+<sub>如果玩得开心或准备用来发跨年视频，欢迎点个右上角 <b>Star</b> 鼓励一下作者。</sub>
 
 </div>
 
