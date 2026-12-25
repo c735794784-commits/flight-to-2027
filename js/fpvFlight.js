@@ -50,73 +50,66 @@ function bell(t, a, b, c, d) {
 // CAMERA-RELATIVE CHOREOGRAPHED BEAT CUES (`dist`, `lat`, `up` are strictly in the camera's view frame at `beatT`!)
 // Guarantees 100% composed, un-clipped framing across EVERY camera angle change + rich finale celebration around `2027`!
 const BEAT_CUES = [
-  // === ACT 1 (0.0s - 3.4s): LOW-WATER SKYWARD CLIMB ===
-  // Beat #0 (0.44s kick): Left-third Crimson Chrysanthemum + Far-Right Golden Willow towering overhead!
-  { beatT: 0.44, flight: 0.42, dist: 122, lat: -30, up: 12, type: 'chrysanthemum', pal: 'crimsonGold', scale: 1.32, startShift: -12,
-    far: { dist: 275, lat: 68, up: 30, type: 'kamuroWillow', pal: 'kamuroGold', scale: 1.68 } },
-
-  { beatT: 1.39, flight: 0.72, isDistant: true, dist: 285, lat: -68, up: 32, type: 'peonyRing', pal: 'sapphireCyan', scale: 1.72 },
-
-  // 2.10s (HUGE kick): Balanced Rule-of-Thirds Pair rising straight out of the bay right ahead of our skyward climb!
-  { beatT: 2.10, flight: 0.74, dist: 128, lat: 32, up: 10, type: 'strobeWillow', pal: 'kamuroGold', scale: 1.36, heavy: true, punch: 0.72, startShift: 14,
-    twinType: 'peonyRing', twinPal: 'sapphireCyan', twinLat: -34,
-    far: { dist: 295, lat: 0, up: 36, type: 'chrysanthemum', pal: 'crimsonGold', scale: 1.75 } },
-
-  // 2.82s (HUGE kick): FPV FLIES RIGHT THROUGH THE HEART OF THIS COLOSSAL GOLDEN WILLOW (`dist: 88u, lat: 0`)!
+  // === ACT 1 (0.0s - 3.4s): LOW-WATER SKYWARD CLIMB — Curated 2-Tone Palette: Imperial Gold + Crimson ===
+  { beatT: 0.44, flight: 0.42, dist: 126, lat: -42, up: 12, type: 'chrysanthemum', pal: 'crimsonGold', scale: 1.30, startShift: -14,
+    far: { dist: 280, lat: 70, up: 30, type: 'kamuroWillow', pal: 'kamuroGold', scale: 1.66 } },
+  { beatT: 0.95, flight: 0.56, allowLow: true, dist: 112, lat: -18, up: -30, type: 'peonyRing', pal: 'kamuroGold', scale: 1.24, startShift: -8 },
+  { beatT: 1.39, flight: 0.72, isDistant: true, dist: 290, lat: -72, up: 30, type: 'peonyRing', pal: 'kamuroGold', scale: 1.68 },
+  { beatT: 2.10, flight: 0.74, dist: 132, lat: 44, up: 10, type: 'strobeWillow', pal: 'kamuroGold', scale: 1.34, heavy: true, punch: 0.72, startShift: 16,
+    twinType: 'chrysanthemum', twinPal: 'crimsonGold', twinLat: -44,
+    far: { dist: 300, lat: 0, up: 38, type: 'chrysanthemum', pal: 'kamuroGold', scale: 1.72 } },
+  { beatT: 2.46, flight: 0.58, allowLow: true, dist: 108, lat: 18, up: -34, type: 'chrysanthemum', pal: 'crimsonGold', scale: 1.26, startShift: 8 },
+  // 2.82s: FPV FLIES RIGHT THROUGH THE HEART OF THIS COLOSSAL GOLDEN WILLOW
   { beatT: 2.82, flight: 0.78, dist: 88, lat: 0, up: 4, type: 'flyThroughCrown', pal: 'kamuroGold', scale: 1.48, heavy: true, punch: 0.96, startShift: 0,
-    far: { dist: 285, lat: 72, up: 32, type: 'chrysanthemum', pal: 'sakuraRose', scale: 1.70 } },
+    far: { dist: 290, lat: 78, up: 34, type: 'kamuroWillow', pal: 'amberCopper', scale: 1.68 } },
 
-  // === ACT 2 (3.4s - 7.0s): SIDEWAYS HARBOR CRAB-ORBIT ===
-  { beatT: 3.56, flight: 0.72, isDistant: true, dist: 295, lat: -64, up: 30, type: 'chrysanthemum', pal: 'emeraldGold', scale: 1.70 },
-
-  // 4.25s (Beat #8 HUGE DROP — "绽放天空"): COMPOSED 5-SHELL WATERFRONT FAN WAVE viewed broadside from our crab-orbit!
+  // === ACT 2 (3.4s - 7.0s): SIDEWAYS HARBOR CRAB-ORBIT — Balanced Left/Right + 2-Tone Harmony (Gold+Cyan -> Gold+Sakura) ===
+  { beatT: 3.56, flight: 0.72, isDistant: true, dist: 300, lat: -72, up: 30, type: 'chrysanthemum', pal: 'sapphireCyan', scale: 1.68 },
+  // 4.25s: 5-SHELL WATERFRONT FAN WAVE viewed broadside from crab-orbit
   { beatT: 4.25, flight: 0.54, waterfrontWave: true, dist: 152, up: 8, scale: 1.28, heavy: true, punch: 0.94 },
+  // Low under-belly golden willow on LEFT side balancing the broadside sweep!
+  { beatT: 4.78, flight: 0.60, allowLow: true, dist: 120, lat: -28, up: -36, type: 'kamuroWillow', pal: 'kamuroGold', scale: 1.32, startShift: -10 },
+  { beatT: 5.20, flight: 0.74, isDistant: true, dist: 305, lat: 76, up: 32, type: 'chrysanthemum', pal: 'sapphireCyan', scale: 1.70 },
+  // 5.93s: Symmetrical Left Cyan Spiral + Right Amber Willow (wide breathing room, zero pile-up!)
+  { beatT: 5.93, flight: 0.74, dist: 136, lat: -46, up: 12, type: 'spiralGalaxy', pal: 'sapphireCyan', scale: 1.32, heavy: true, punch: 0.78, startShift: -16,
+    twinType: 'kamuroWillow', twinPal: 'amberCopper', twinLat: 46,
+    far: { dist: 300, lat: 0, up: 36, type: 'chrysanthemum', pal: 'kamuroGold', scale: 1.70 } },
+  // Under-belly Sakura ring anchored LEFT so 06.8s stays balanced left-to-right!
+  { beatT: 6.28, flight: 0.58, allowLow: true, dist: 116, lat: -52, up: -38, type: 'peonyRing', pal: 'sakuraRose', scale: 1.28, startShift: -12 },
+  // 6.63s: Restrained 2-Tone Gold + Sakura Heart symmetry (balanced cleanly across Act 2's crab-orbit!)
+  { beatT: 6.63, flight: 0.74, dist: 134, lat: -56, up: 14, type: 'heartBurst', pal: 'sakuraRose', scale: 1.36, heavy: true, punch: 0.84, startShift: -16,
+    twinType: 'peonyRing', twinPal: 'kamuroGold', twinLat: 34,
+    far: { dist: 310, lat: -12, up: 36, type: 'kamuroWillow', pal: 'kamuroGold', scale: 1.70 } },
 
-  { beatT: 5.20, flight: 0.74, isDistant: true, dist: 300, lat: 64, up: 32, type: 'chrysanthemum', pal: 'sapphireCyan', scale: 1.72 },
+  // === ACT 3 (7.0s - 10.8s): THRILLING DIVE-SWOOP & LOOK-BACK — Imperial Gold + Diamond White / Crimson ===
+  { beatT: 7.36, flight: 0.72, isDistant: true, dist: 295, lat: -72, up: 30, type: 'kamuroWillow', pal: 'kamuroGold', scale: 1.66 },
+  // 8.06s: FPV DIVES STRAIGHT THROUGH THE CENTER GOLDEN CROWN with symmetrical wings!
+  { beatT: 8.06, flight: 0.78, dist: 90, lat: 0, up: 2, type: 'flyThroughCrown', pal: 'kamuroGold', scale: 1.48, heavy: true, punch: 1.06, startShift: 0,
+    twinType: 'peonyRing', twinPal: 'sapphireCyan', twinLat: -48,
+    thirdType: 'kamuroWillow', thirdPal: 'kamuroGold', thirdLat: 48,
+    far: { dist: 310, lat: 72, up: 34, type: 'chrysanthemum', pal: 'titaniumWhite', scale: 1.72 } },
+  { beatT: 8.55, flight: 0.60, allowLow: true, dist: 124, lat: -24, up: -40, type: 'chrysanthemum', pal: 'kamuroGold', scale: 1.32, startShift: -8 },
+  { beatT: 9.02, flight: 0.74, isDistant: true, dist: 295, lat: -72, up: 32, type: 'chrysanthemum', pal: 'titaniumWhite', scale: 1.68 },
+  { beatT: 9.73, flight: 0.74, dist: 136, lat: 44, up: 12, type: 'chrysanthemum', pal: 'titaniumWhite', scale: 1.36, heavy: true, punch: 0.82, startShift: 14,
+    twinType: 'kamuroWillow', twinPal: 'crimsonGold', twinLat: -44 },
+  // 10.45s: Grand Symmetrical Trio framing the climb-out!
+  { beatT: 10.45, flight: 0.78, dist: 134, lat: 0, up: 10, type: 'chrysanthemum', pal: 'titaniumWhite', scale: 1.44, heavy: true, punch: 1.06, startShift: 0,
+    twinType: 'heartBurst', twinPal: 'sakuraRose', twinLat: -50,
+    thirdType: 'kamuroWillow', thirdPal: 'kamuroGold', thirdLat: 50,
+    far: { dist: 315, lat: -74, up: 36, type: 'kamuroWillow', pal: 'kamuroGold', scale: 1.74 } },
 
-  // 5.93s (HUGE kick): Left Amethyst Spiral Galaxy + Right Amber Brocade Willow + Far Skyline Gold Chrysanthemum!
-  { beatT: 5.93, flight: 0.74, dist: 132, lat: -32, up: 10, type: 'spiralGalaxy', pal: 'amethystGold', scale: 1.35, heavy: true, punch: 0.78, startShift: -14,
-    twinType: 'kamuroWillow', twinPal: 'amberCopper', twinLat: 34,
-    far: { dist: 295, lat: 0, up: 34, type: 'chrysanthemum', pal: 'kamuroGold', scale: 1.72 } },
-
-  // 6.63s (HUGE kick): Right Sakura Heart + Left Sapphire Saturn Ring + Far Emerald Chrysanthemum!
-  { beatT: 6.63, flight: 0.74, dist: 128, lat: 30, up: 10, type: 'heartBurst', pal: 'sakuraRose', scale: 1.38, heavy: true, punch: 0.84, startShift: 12,
-    twinType: 'peonyRing', twinPal: 'sapphireCyan', twinLat: -34,
-    far: { dist: 305, lat: -8, up: 34, type: 'chrysanthemum', pal: 'emeraldGold', scale: 1.74 } },
-
-  // === ACT 3 (7.0s - 10.8s): THRILLING DIVE-SWOOP & SILKY SHOULDER LOOK-BACK ===
-  { beatT: 7.36, flight: 0.72, isDistant: true, dist: 290, lat: -60, up: 30, type: 'kamuroWillow', pal: 'kamuroGold', scale: 1.68 },
-
-  // 8.06s (Beat #16 HUGE DROP — "我想起我们"): FPV DIVES STRAIGHT THROUGH THE CENTER OF THE GIANT GOLDEN CROWN (`dist: 90u`)!
-  { beatT: 8.06, flight: 0.78, dist: 90, lat: 0, up: 2, type: 'flyThroughCrown', pal: 'kamuroGold', scale: 1.50, heavy: true, punch: 1.06, startShift: 0,
-    twinType: 'peonyRing', twinPal: 'sapphireCyan', twinLat: -34,
-    thirdType: 'heartBurst', thirdPal: 'sakuraRose', thirdLat: 34,
-    far: { dist: 305, lat: 60, up: 34, type: 'chrysanthemum', pal: 'crimsonGold', scale: 1.78 } },
-
-  // 9.02s & 9.73s: Framed cleanly inside our silky shoulder look-back sweep!
-  { beatT: 9.02, flight: 0.74, isDistant: true, dist: 290, lat: -62, up: 32, type: 'chrysanthemum', pal: 'amethystGold', scale: 1.70 },
-  { beatT: 9.73, flight: 0.74, dist: 132, lat: 30, up: 10, type: 'chrysanthemum', pal: 'titaniumWhite', scale: 1.38, heavy: true, punch: 0.82, startShift: 12,
-    twinType: 'kamuroWillow', twinPal: 'crimsonGold', twinLat: -34 },
-
-  // 10.45s (PEAK PART-1 DROP — "最快乐时的笑容"): Grand Symmetrical Trio framing the climb-out!
-  { beatT: 10.45, flight: 0.78, dist: 130, lat: 0, up: 10, type: 'chrysanthemum', pal: 'titaniumWhite', scale: 1.46, heavy: true, punch: 1.06, startShift: 0,
-    twinType: 'heartBurst', twinPal: 'sakuraRose', twinLat: -38,
-    thirdType: 'kamuroWillow', thirdPal: 'kamuroGold', thirdLat: 38,
-    far: { dist: 310, lat: -56, up: 34, type: 'kamuroWillow', pal: 'kamuroGold', scale: 1.78 } },
-
-  // === ACT 4 (10.8s - 15.7s): HIGH PANORAMIC HARBOR OVERLOOK -> VOCAL SLOW-MO FLOAT ===
-  // Viewed from high altitude looking gracefully down across the glowing bay & bridge!
-  { beatT: 11.87, flight: 0.76, dist: 136, lat: 32, up: 4, type: 'strobeWillow', pal: 'kamuroGold', scale: 1.40, heavy: true, punch: 0.90, startShift: 12,
-    twinType: 'peonyRing', twinPal: 'sapphireCyan', twinLat: -34,
-    far: { dist: 300, lat: 0, up: 26, type: 'chrysanthemum', pal: 'emeraldGold', scale: 1.74 } },
-  { beatT: 12.58, flight: 0.72, dist: 134, lat: -32, up: 4, type: 'kamuroWillow', pal: 'amberCopper', scale: 1.40, heavy: true, punch: 0.86, startShift: -12,
-    twinType: 'heartBurst', twinPal: 'sakuraRose', twinLat: 34 },
-
-  // 13.78s (Beat #28 EMOTIONAL CREST right before 14.28s-15.66s Vocal Slow-Mo!):
-  // FPV glides straight into the weeping golden willow (`dist: 94u`) right as Vocal Slow-Mo suspends all sparks around you!
+  // === ACT 4 (10.8s - 15.7s): HIGH PANORAMIC HARBOR OVERLOOK -> VOCAL SLOW-MO — Gold + Ice Cyan ===
+  { beatT: 11.15, flight: 0.64, allowLow: true, dist: 132, lat: -22, up: -54, type: 'kamuroWillow', pal: 'kamuroGold', scale: 1.46, startShift: -8 },
+  { beatT: 11.87, flight: 0.76, dist: 138, lat: 46, up: 6, type: 'peonyRing', pal: 'sapphireCyan', scale: 1.38, heavy: true, punch: 0.90, startShift: 14,
+    twinType: 'strobeWillow', twinPal: 'kamuroGold', twinLat: -46,
+    far: { dist: 305, lat: 0, up: 28, type: 'chrysanthemum', pal: 'sapphireCyan', scale: 1.72 } },
+  { beatT: 12.58, flight: 0.72, dist: 136, lat: -46, up: 6, type: 'kamuroWillow', pal: 'amberCopper', scale: 1.38, heavy: true, punch: 0.86, startShift: -14,
+    twinType: 'heartBurst', twinPal: 'sakuraRose', twinLat: 46 },
+  { beatT: 13.18, flight: 0.64, allowLow: true, dist: 128, lat: 22, up: -50, type: 'peonyRing', pal: 'sapphireCyan', scale: 1.42, startShift: 8 },
+  // 13.78s: Emotional crest leading smoothly into 14.28s-15.66s Vocal Slow-Mo float!
   { beatT: 13.78, flight: 0.74, dist: 94, lat: 0, up: 3, type: 'kamuroWillow', pal: 'kamuroGold', scale: 1.48, heavy: true, punch: 0.96, startShift: 0,
-    twinType: 'heartBurst', twinPal: 'sakuraRose', twinLat: -34,
-    far: { dist: 295, lat: 60, up: 28, type: 'chrysanthemum', pal: 'amethystGold', scale: 1.72 } },
+    twinType: 'heartBurst', twinPal: 'sakuraRose', twinLat: -46,
+    far: { dist: 300, lat: 72, up: 30, type: 'chrysanthemum', pal: 'kamuroGold', scale: 1.70 } },
 
   // === PHOTO MONTAGE AMBIENT FLANKING FIREWORKS (15.71s - 24.29s) ===
   // Continuously blooms bright colorful fireworks left, right, above & below the softly feathered gold-rimmed frame
@@ -587,8 +580,8 @@ export class FPVDroneDirector {
       .clone()
       .addScaledVector(pose.gazeFwd, c.dist || 128)
       .addScaledVector(pose.gazeRight, c.lat || 0)
-      .addScaledVector(pose.gazeUp, c.up || 10);
-    pos.y = Math.max(pos.y, 6);
+      .addScaledVector(pose.gazeUp, c.up !== undefined ? c.up : 10);
+    pos.y = c.allowLow ? Math.max(pos.y, WATER_Y + 42) : Math.max(pos.y, 6);
 
     if (c.waterfrontWave) {
       this.pyro.launchWaterfrontWave(pos, pose.gazeRight, c.scale || 1.28);

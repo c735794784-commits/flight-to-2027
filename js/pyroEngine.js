@@ -337,7 +337,7 @@ export class PhotorealPyroEngine {
           float lifeFade = smoothstep(0.0, 0.28, vLife) * (0.38 + 0.62 * vLife);
           float alpha = (core + glow) * tailFade * lifeFade * sparkMod;
 
-          vec3 finalCol = min(col * (1.14 + hotTip * 0.68 + core * 0.28), vec3(1.42));
+          vec3 finalCol = min(col * (1.02 + hotTip * 0.52 + core * 0.22), vec3(1.20));
           gl_FragColor = vec4(finalCol, clamp(alpha, 0.0, 1.0));
         }
       `,
@@ -409,9 +409,9 @@ export class PhotorealPyroEngine {
           float twk = 1.0;
           if (aStrobe > 0.5) {
             float pulse = pow(max(0.0, sin(uTime * 22.0 + aSeed * 90.0)), 3.2);
-            twk = 0.44 + 0.92 * pulse;
-            // Preserve the spark's rich hue (gold stays molten gold instead of bleaching into pure white squares!)
-            vColor = mix(vColor, min(vColor * 1.48 + vec3(0.06, 0.04, 0.01), vec3(1.20)), pulse * 0.56);
+            twk = 0.42 + 0.78 * pulse;
+            // Preserve the spark's rich saturated hue (jewel-like shimmer, zero blinding white glare!)
+            vColor = mix(vColor, min(vColor * 1.38 + vec3(0.05, 0.035, 0.01), vec3(1.14)), pulse * 0.52);
           } else {
             float crackle = 0.58 + 0.42 * sin(uTime * 26.0 + aSeed * 80.0);
             twk = mix(1.0, crackle, smoothstep(0.32, 0.90, age));
@@ -457,19 +457,23 @@ export class PhotorealPyroEngine {
           float finalMask;
           if (vSoftBlur < 0.01) {
             float core = exp(-r * r * 44.0);
-            float halo = exp(-r * r * 12.0) * 0.30;
-            finalMask = (core + halo) * (1.0 - smoothstep(0.10, 0.46, r));
-            finalCol = min(vColor * (1.14 + core * 0.28), vec3(1.36));
+            float halo = exp(-r * r * 12.0) * 0.24;
+            float edge = 1.0 - smoothstep(0.08, 0.45, r);
+            finalMask = (core + halo) * edge * edge;
+            finalCol = min(vColor * (1.04 + core * 0.22), vec3(1.18));
           } else if (vSoftBlur > 0.99) {
-            finalMask = exp(-r * r * 11.0) * (1.0 - smoothstep(0.14, 0.46, r));
-            finalCol = min(vColor * 0.98, vec3(1.18));
+            float edge = 1.0 - smoothstep(0.10, 0.45, r);
+            finalMask = exp(-r * r * 11.0) * edge * edge;
+            finalCol = min(vColor * 0.90, vec3(1.02));
           } else {
             float core = exp(-r * r * 44.0);
-            float halo = exp(-r * r * 12.0) * 0.30;
-            float sharpMask = (core + halo) * (1.0 - smoothstep(0.10, 0.46, r));
-            vec3 sharpCol = min(vColor * (1.14 + core * 0.28), vec3(1.36));
-            float softDisc = exp(-r * r * 11.0) * (1.0 - smoothstep(0.14, 0.46, r));
-            vec3 blurCol = min(vColor * 0.98, vec3(1.18));
+            float halo = exp(-r * r * 12.0) * 0.24;
+            float edgeS = 1.0 - smoothstep(0.08, 0.45, r);
+            float sharpMask = (core + halo) * edgeS * edgeS;
+            vec3 sharpCol = min(vColor * (1.04 + core * 0.22), vec3(1.18));
+            float edgeB = 1.0 - smoothstep(0.10, 0.45, r);
+            float softDisc = exp(-r * r * 11.0) * edgeB * edgeB;
+            vec3 blurCol = min(vColor * 0.90, vec3(1.02));
             finalCol = mix(sharpCol, blurCol, vSoftBlur);
             finalMask = mix(sharpMask, softDisc, vSoftBlur);
           }
@@ -583,18 +587,18 @@ export class PhotorealPyroEngine {
     }
   }
 
-  spawnWandSpark(pos, vel, colorHex = 0xffe4a0, size = 2.6) {
+  spawnWandSpark(pos, vel, colorHex = 0xffe4a0, size = 3.2) {
     this._wandC2.setHex(colorHex);
     this._spawnSpark(
-      pos.x + (Math.random() - 0.5) * 0.7,
-      pos.y + (Math.random() - 0.5) * 0.7,
-      pos.z + (Math.random() - 0.5) * 0.7,
-      vel.x + (Math.random() - 0.5) * 2.2,
-      vel.y + (Math.random() - 0.5) * 2.2,
-      vel.z + (Math.random() - 0.5) * 2.2,
+      pos.x + (Math.random() - 0.5) * 0.85,
+      pos.y + (Math.random() - 0.5) * 0.85,
+      pos.z + (Math.random() - 0.5) * 0.85,
+      vel.x + (Math.random() - 0.5) * 2.4,
+      vel.y + (Math.random() - 0.5) * 2.4,
+      vel.z + (Math.random() - 0.5) * 2.4,
       this._wandC1, this._wandC2,
-      0.55 + Math.random() * 0.45,
-      size, 0.94, 1.5, null, 1
+      0.72 + Math.random() * 0.55,
+      size, 0.95, 1.1, null, 1
     );
   }
 
@@ -798,14 +802,14 @@ export class PhotorealPyroEngine {
     const isNarrow = (typeof window !== 'undefined' ? window.innerWidth : 1280) <= 760;
     // Cool diamond ice-platinum foreground `2027` creates instant, non-overexposed contrast
     // right in front of the continuous, full-density deep amber-gold Shaku-dama rain!
-    const cCoreIce = new THREE.Color(isNarrow ? 0xdff0ff : 0xedf6ff);
-    const cEdgeIce = new THREE.Color(isNarrow ? 0x72b6ff : 0x8cc8ff);
-    const cDyingIce = new THREE.Color(0x2856a8);
+    const cCoreIce = new THREE.Color(isNarrow ? 0xe6f3ff : 0xf4faff);
+    const cEdgeIce = new THREE.Color(isNarrow ? 0x7ac2ff : 0x8fd4ff);
+    const cDyingIce = new THREE.Color(0x2d62ba);
 
-    this._spawnCoreFlash(digitCenter, cCoreIce, (isNarrow ? 0.16 : 0.24) * scale);
+    this._spawnCoreFlash(digitCenter, cCoreIce, (isNarrow ? 0.18 : 0.26) * scale);
     if (digitIndex === 0 || digitIndex === 2) {
       this.onBoomAudio(digitCenter, 1.95, 'kamuroWillow');
-      this._registerAmbientFlash(digitCenter, cEdgeIce, isNarrow ? 0.42 : 0.62);
+      this._registerAmbientFlash(digitCenter, cEdgeIce, isNarrow ? 0.48 : 0.65);
     }
 
     const q = facingQuat || new THREE.Quaternion();
@@ -813,8 +817,8 @@ export class PhotorealPyroEngine {
     const sparkWorld = new THREE.Vector3();
     const dir = new THREE.Vector3();
 
-    const targetSparks = isNarrow ? 1550 : Math.round(2300 * (this.isMobile ? 0.78 : 1.0));
-    const perNode = Math.max(10, Math.min(28, Math.round(targetSparks / Math.max(1, strokeNodes.length))));
+    const targetSparks = isNarrow ? 1900 : Math.round(2900 * (this.isMobile ? 0.80 : 1.0));
+    const perNode = Math.max(12, Math.min(34, Math.round(targetSparks / Math.max(1, strokeNodes.length))));
     for (let n = 0; n < strokeNodes.length; n++) {
       const nd = strokeNodes[n];
       nodeWorld.set(nd.x * scale, nd.y * scale, nd.z * scale).applyQuaternion(q).add(digitCenter);
@@ -822,7 +826,7 @@ export class PhotorealPyroEngine {
       for (let k = 0; k < perNode; k++) {
         const th = Math.random() * Math.PI * 2;
         const ph = Math.acos(2 * Math.random() - 1);
-        const rad = Math.pow(Math.random(), 0.76) * (nd.isEdge ? 0.68 : 0.90) * scale;
+        const rad = Math.pow(Math.random(), 0.76) * (nd.isEdge ? 0.72 : 0.94) * scale;
         sparkWorld.set(
           nd.x * scale + Math.sin(ph) * Math.cos(th) * rad,
           nd.y * scale + Math.cos(ph) * rad,
@@ -833,15 +837,16 @@ export class PhotorealPyroEngine {
         const initPos = digitCenter.clone().addScaledVector(dir, 0.14 + Math.random() * 0.14);
         const vel = dir.clone().multiplyScalar(3.4 + Math.random() * 0.9);
 
-        // Hold RAZOR-SHARP right through the entire 27.14s-28.5s Shaku-dama climax, then weep gracefully!
+        // Hold RAZOR-SHARP right through the 27.14s-28.4s Shaku-dama climax, then peel away in an organic wind-swept wave!
         const heightBias = THREE.MathUtils.clamp((nd.y + 20) / 40, 0, 1);
-        const releaseLife = 0.44 + (1 - heightBias) * 0.06 + Math.random() * 0.04;
-        const maxLife = 6.2 + Math.random() * 1.6;
+        const waveSkew = Math.sin(nd.x * 0.13 + nd.y * 0.09) * 0.06;
+        const releaseLife = THREE.MathUtils.clamp(0.40 + (1 - heightBias) * 0.05 + waveSkew + Math.random() * 0.19, 0.24, 0.64);
+        const maxLife = 6.6 + Math.random() * 2.2;
 
         const isCore = !nd.isEdge || k % 2 === 0;
         const sz = isNarrow
-          ? (isCore ? 1.85 + Math.random() * 0.42 : 1.38 + Math.random() * 0.34)
-          : (isCore ? 2.75 + Math.random() * 0.55 : 2.05 + Math.random() * 0.45);
+          ? (isCore ? 2.15 + Math.random() * 0.45 : 1.58 + Math.random() * 0.36)
+          : (isCore ? 3.15 + Math.random() * 0.65 : 2.35 + Math.random() * 0.55);
         this._spawnSpark(
           initPos.x, initPos.y, initPos.z,
           vel.x, vel.y, vel.z,
@@ -849,34 +854,34 @@ export class PhotorealPyroEngine {
           cDyingIce,
           maxLife,
           sz,
-          0.985,
-          14.0 + Math.random() * 7.5,
+          0.986,
+          7.5 + Math.random() * 8.5,
           sparkWorld,
-          k % 6 === 0 ? 1 : 0,
+          k % 5 === 0 ? 1 : 0,
           releaseLife
         );
       }
 
-      if (n % 3 === 0) {
+      if (n % 2 === 0) {
         this.subBursts.push({
           pos: nodeWorld.clone(),
-          delay: 2.85 + Math.random() * 0.65,
+          delay: 2.25 + Math.random() * 1.45,
           is2027Weep: true,
         });
       }
     }
 
-    const rayN = Math.round(16 * this.densityScale);
+    const rayN = Math.round(28 * this.densityScale);
     for (let k = 0; k < rayN; k++) {
       const a = (k / rayN) * Math.PI * 2 + (Math.random() - 0.5) * 0.22;
-      const sp = (20 + Math.random() * 14) * scale;
-      dir.set(Math.cos(a) * sp, Math.sin(a) * sp, (Math.random() - 0.5) * 10 * scale).applyQuaternion(q);
+      const sp = (24 + Math.random() * 18) * scale;
+      dir.set(Math.cos(a) * sp, Math.sin(a) * sp, (Math.random() - 0.5) * 12 * scale).applyQuaternion(q);
       this._spawnRay(
         digitCenter.x + dir.x * 0.08, digitCenter.y + dir.y * 0.08, digitCenter.z + dir.z * 0.08,
-        dir.x, dir.y + 1.8, dir.z,
+        dir.x, dir.y + 2.0, dir.z,
         cCoreIce, cDyingIce,
-        1.25 + Math.random() * 0.45,
-        0.22, 0.945, 5.2, 0.30, 0.017
+        1.45 + Math.random() * 0.50,
+        0.28, 0.945, 5.2, 0.36, 0.017
       );
     }
   }
@@ -885,16 +890,16 @@ export class PhotorealPyroEngine {
     const pal = PYRO_PALETTES[paletteKey] || PYRO_PALETTES.kamuroGold;
     const densityMul = (isDistant ? 0.68 : 1.15) * this.densityScale;
 
-    this._spawnCoreFlash(center, pal.core, scale * (type === 'shakuDama' ? 0.36 : isDistant ? 0.42 : 0.80));
+    this._spawnCoreFlash(center, pal.core, scale * (type === 'shakuDama' ? 0.24 : isDistant ? 0.22 : 0.36));
     // Warmly lit volumetric pyrotechnic smoke clouds (skip right behind `2027` during Shaku-dama so digits stay crisp!)
     if (type !== 'shakuDama') {
       this._spawnSmokeCloud(center, pal.smoke, scale * (isDistant ? 0.95 : 1.05), isDistant ? 2 : 6);
     }
     if (!isDistant) this.onBoomAudio(center, scale, type);
     else this.onBoomAudio(center, scale * 0.45, type);
-    this._registerAmbientFlash(center, pal.head, type === 'shakuDama' ? 0.50 : Math.min(1.0, (isDistant ? 0.52 : 0.94) * scale));
+    this._registerAmbientFlash(center, pal.head, type === 'shakuDama' ? 0.38 : Math.min(0.65, (isDistant ? 0.34 : 0.54) * scale));
 
-    const coreSparks = Math.floor((isDistant ? 95 : 240) * scale * densityMul);
+    const coreSparks = Math.floor((isDistant ? 130 : 310) * scale * densityMul);
     for (let i = 0; i < coreSparks; i++) {
       const u = Math.random() * 2 - 1;
       const th = Math.random() * Math.PI * 2;
@@ -907,7 +912,7 @@ export class PhotorealPyroEngine {
         dx * sp, dy * sp, dz * sp,
         pal.core, pal.tail,
         0.85 + Math.random() * 1.15,
-        2.3 + Math.random() * 1.8,
+        1.6 + Math.random() * 1.1,
         0.928, 5.2
       );
     }
@@ -1044,7 +1049,7 @@ export class PhotorealPyroEngine {
         );
       }
     } else if (type === 'chrysanthemum') {
-      const outerRays = Math.floor(210 * Math.min(1.4, scale) * densityMul);
+      const outerRays = Math.floor(290 * Math.min(1.4, scale) * densityMul);
       const pistilPal =
         paletteKey === 'crimsonGold'
           ? PYRO_PALETTES.sapphireCyan
@@ -1064,10 +1069,10 @@ export class PhotorealPyroEngine {
           center.x + dx * 2.8, center.y + dy * 2.8, center.z + dz * 2.8,
           dx * sp, dy * sp + 3.5, dz * sp,
           pal.head, pal.tail, 2.7 + Math.random() * 0.9,
-          0.38 * Math.min(1.25, scale), 0.958, 9.2, 0.55, 0.018
+          0.30 * Math.min(1.25, scale), 0.958, 9.2, 0.55, 0.018
         );
       }
-      const innerSparks = Math.floor((isDistant ? 520 : 1050) * scale * densityMul);
+      const innerSparks = Math.floor((isDistant ? 720 : 1550) * scale * densityMul);
       const innerInitR = isDistant ? 6.5 * scale : 3.2 * scale;
       for (let i = 0; i < innerSparks; i++) {
         const u = Math.random() * 2 - 1;
@@ -1078,11 +1083,11 @@ export class PhotorealPyroEngine {
           center.x + r * Math.cos(th) * innerInitR, center.y + u * innerInitR, center.z + r * Math.sin(th) * innerInitR,
           r * Math.cos(th) * sp, u * sp + 2.0, r * Math.sin(th) * sp,
           pistilPal.core, pistilPal.head, 2.2 + Math.random() * 1.1,
-          2.3 + Math.random() * 1.6, 0.952, 7.5, null, i % 4 === 0 ? 1 : 0
+          1.65 + Math.random() * 1.05, 0.952, 7.5, null, i % 4 === 0 ? 1 : 0
         );
       }
     } else if (type === 'kamuroWillow' || type === 'strobeWillow') {
-      const rayCount = Math.floor(215 * Math.min(1.4, scale) * densityMul);
+      const rayCount = Math.floor(295 * Math.min(1.4, scale) * densityMul);
       const isStrobe = type === 'strobeWillow';
       for (let i = 0; i < rayCount; i++) {
         const y = 1 - (i / Math.max(1, rayCount - 1)) * 2;
@@ -1094,19 +1099,19 @@ export class PhotorealPyroEngine {
           center.x + dx * 3, center.y + dy * 3, center.z + dz * 3,
           dx * sp, dy * sp + 6.5, dz * sp,
           pal.head, pal.tail, 3.8 + Math.random() * 1.4,
-          0.36, 0.960, 11.8, 0.72, 0.019
+          0.29, 0.960, 11.8, 0.72, 0.019
         );
-        if (isStrobe && !isDistant && i % 5 === 0) {
+        if (isStrobe && !isDistant && i % 6 === 0) {
           this.subBursts.push({
             pos: center.clone().add(new THREE.Vector3(dx * sp * 0.92, dy * sp * 0.92 - 6.0, dz * sp * 0.92)),
             delay: 1.05 + Math.random() * 0.3,
             pal: PYRO_PALETTES.titaniumWhite,
-            scale: scale * 0.52,
+            scale: scale * 0.50,
             strobe: 1,
           });
         }
       }
-      for (let i = 0; i < Math.floor(1350 * densityMul); i++) {
+      for (let i = 0; i < Math.floor(1950 * densityMul); i++) {
         const u = Math.random() * 2 - 1;
         const th = Math.random() * Math.PI * 2;
         const r = Math.sqrt(1 - u * u);
@@ -1115,13 +1120,13 @@ export class PhotorealPyroEngine {
           center.x + r * Math.cos(th) * 3.5, center.y + u * 3.5, center.z + r * Math.sin(th) * 3.5,
           r * Math.cos(th) * sp, u * sp + 5, r * Math.sin(th) * sp,
           pal.core, pal.tail, 3.0 + Math.random() * 1.9,
-          2.1 + Math.random() * 1.8, 0.955, 11.0, null, isStrobe && i % 2 === 0 ? 1 : 0
+          1.55 + Math.random() * 1.15, 0.955, 11.0, null, isStrobe && i % 2 === 0 ? 1 : 0
         );
       }
     } else if (type === 'heartBurst') {
       const q = facingQuat || new THREE.Quaternion();
       const v = new THREE.Vector3();
-      const rc = Math.floor(110 * densityMul);
+      const rc = Math.floor(155 * densityMul);
       for (let i = 0; i < rc; i++) {
         const t = (i / Math.max(1, rc)) * Math.PI * 2;
         const hx = 16 * Math.pow(Math.sin(t), 3);
@@ -1132,10 +1137,10 @@ export class PhotorealPyroEngine {
           center.x + dir.x * 2.5, center.y + dir.y * 2.5, center.z + dir.z * 2.5,
           v.x, v.y + 3.0, v.z,
           pal.core, pal.tail, 2.5 + Math.random() * 0.9,
-          0.40, 0.946, 5.2, 0.60, 0.018
+          0.31, 0.946, 5.2, 0.60, 0.018
         );
       }
-      for (let i = 0; i < Math.floor(1050 * densityMul); i++) {
+      for (let i = 0; i < Math.floor(1550 * densityMul); i++) {
         const t = Math.random() * Math.PI * 2;
         const shell = 0.72 + Math.random() * 0.30;
         const hx = 16 * Math.pow(Math.sin(t), 3) * shell;
@@ -1145,7 +1150,7 @@ export class PhotorealPyroEngine {
           center.x + v.x * 0.18, center.y + v.y * 0.18, center.z + v.z * 0.18,
           v.x * 0.92, v.y * 0.92 + 2.5, v.z * 0.92,
           i % 4 === 0 ? pal.core : pal.head, pal.tail, 2.2 + Math.random() * 1.2,
-          2.1 + Math.random() * 1.6, 0.944, 5.4, null, i % 4 === 0 ? 1 : 0
+          1.55 + Math.random() * 1.05, 0.944, 5.4, null, i % 4 === 0 ? 1 : 0
         );
       }
     } else if (type === 'peonyRing' || type === 'doubleRing') {
@@ -1153,7 +1158,7 @@ export class PhotorealPyroEngine {
       const pal2 = paletteKey === 'sapphireCyan' ? PYRO_PALETTES.kamuroGold : PYRO_PALETTES.sapphireCyan;
       const v = new THREE.Vector3();
 
-      const ringN = Math.floor(105 * densityMul);
+      const ringN = Math.floor(148 * densityMul);
       for (let i = 0; i < ringN; i++) {
         const a = (i / Math.max(1, ringN)) * Math.PI * 2;
         const sp = (48 + Math.random() * 2.5) * scale;
@@ -1162,23 +1167,38 @@ export class PhotorealPyroEngine {
           center.x + v.x * 0.06, center.y + v.y * 0.06, center.z + v.z * 0.06,
           v.x, v.y + 2.0, v.z,
           pal.head, pal.tail, 2.4 + Math.random() * 0.7,
-          0.40, 0.956, 5.2, 0.48, 0.018
+          0.31, 0.956, 5.2, 0.48, 0.018
         );
       }
-      for (let i = 0; i < Math.floor(950 * densityMul); i++) {
+      // Inner Saturn planet core gets matching ribbon rays + synced lifespan so core & ring dissolve TOGETHER!
+      const coreRayN = Math.floor(64 * densityMul);
+      for (let i = 0; i < coreRayN; i++) {
+        const y = 1 - (i / Math.max(1, coreRayN - 1)) * 2;
+        const rad = Math.sqrt(Math.max(0, 1 - y * y));
+        const theta = (2 * Math.PI * i) / goldenRatio + (Math.random() - 0.5) * 0.14;
+        const dx = Math.cos(theta) * rad, dy = y, dz = Math.sin(theta) * rad;
+        const sp = (23 + Math.random() * 5.0) * scale;
+        this._spawnRay(
+          center.x + dx * 2.2, center.y + dy * 2.2, center.z + dz * 2.2,
+          dx * sp, dy * sp + 2.0, dz * sp,
+          pal2.core, pal2.tail, 2.55 + Math.random() * 0.70,
+          0.26, 0.954, 5.4, 0.36, 0.018
+        );
+      }
+      for (let i = 0; i < Math.floor(1400 * densityMul); i++) {
         const u = Math.random() * 2 - 1;
         const th = Math.random() * Math.PI * 2;
         const r = Math.sqrt(1 - u * u);
-        const sp = (22 + Math.random() * 6) * scale;
+        const sp = (21 + Math.random() * 6.5) * scale;
         this._spawnSpark(
           center.x + r * Math.cos(th) * 2.5, center.y + u * 2.5, center.z + r * Math.sin(th) * 2.5,
           r * Math.cos(th) * sp, u * sp + 2, r * Math.sin(th) * sp,
-          pal2.core, pal2.head, 2.1 + Math.random() * 1.1,
-          2.2 + Math.random() * 1.6, 0.950, 5.8, null, i % 4 === 0 ? 1 : 0
+          pal2.core, pal2.tail, 2.6 + Math.random() * 0.85,
+          1.85 + Math.random() * 1.05, 0.952, 5.6, null, i % 4 === 0 ? 1 : 0
         );
       }
     } else if (type === 'flyThroughCrown') {
-      const rayCount = Math.floor(235 * densityMul);
+      const rayCount = Math.floor(320 * densityMul);
       for (let i = 0; i < rayCount; i++) {
         const y = 1 - (i / Math.max(1, rayCount - 1)) * 2;
         const rad = Math.sqrt(Math.max(0, 1 - y * y));
@@ -1189,10 +1209,10 @@ export class PhotorealPyroEngine {
           center.x + dx * 3.2, center.y + dy * 3.2, center.z + dz * 3.2,
           dx * sp, dy * sp + 3.0, dz * sp,
           i % 3 === 0 ? pal.core : pal.head, pal.tail,
-          3.1 + Math.random() * 1.4, 0.40, 0.958, 10.2, 0.65, 0.018
+          3.1 + Math.random() * 1.4, 0.31, 0.958, 10.2, 0.65, 0.018
         );
       }
-      for (let i = 0; i < Math.floor(1950 * densityMul); i++) {
+      for (let i = 0; i < Math.floor(2750 * densityMul); i++) {
         const u = Math.random() * 2 - 1;
         const th = Math.random() * Math.PI * 2;
         const r = Math.sqrt(1 - u * u);
@@ -1201,7 +1221,7 @@ export class PhotorealPyroEngine {
           center.x + r * Math.cos(th) * 3.8, center.y + u * 3.8, center.z + r * Math.sin(th) * 3.8,
           r * Math.cos(th) * sp, u * sp + 2.0, r * Math.sin(th) * sp,
           i % 3 === 0 ? pal.core : pal.head, pal.tail,
-          2.4 + Math.random() * 1.9, 2.1 + Math.random() * 1.9, 0.952, 8.8, null, i % 4 === 0 ? 1 : 0
+          2.4 + Math.random() * 1.9, 1.55 + Math.random() * 1.20, 0.952, 8.8, null, i % 4 === 0 ? 1 : 0
         );
       }
     } else {
@@ -1447,26 +1467,48 @@ export class PhotorealPyroEngine {
       sb.delay -= (sb.isShakuSecondary || sb.is2027Weep) ? rocketDt : dt;
       if (sb.delay <= 0) {
         if (sb.is2027Weep) {
-          const cIceWeep = new THREE.Color(0xcce6ff);
+          const cIceWeep = new THREE.Color(0xd8eeff);
+          const cGoldDust = new THREE.Color(0xffc96b);
           const cBlueEmber = new THREE.Color(0x2856a8);
+          const gust = Math.sin(sb.pos.x * 0.06 + sb.pos.y * 0.05) * 11.0;
           this._spawnRay(
             sb.pos.x, sb.pos.y, sb.pos.z,
-            (Math.random() - 0.42) * 5.2,
-            -3.0 - Math.random() * 6.0,
-            (Math.random() - 0.5) * 4.0,
-            cIceWeep, cBlueEmber, 2.7 + Math.random() * 1.1,
-            0.30, 0.978, 13.5, 0.45, 0.020
+            gust + (Math.random() - 0.35) * 12.0,
+            -1.0 - Math.random() * 5.5,
+            (Math.random() - 0.5) * 9.0,
+            cIceWeep, cBlueEmber, 2.8 + Math.random() * 1.4,
+            0.28, 0.982, 8.5 + Math.random() * 4.0, 0.48, 0.020
           );
+          const dustN = this.isMobile ? 7 : 12;
+          for (let d = 0; d < dustN; d++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 8 + Math.random() * 18;
+            this._spawnSpark(
+              sb.pos.x + (Math.random() - 0.5) * 3.0,
+              sb.pos.y + (Math.random() - 0.5) * 3.0,
+              sb.pos.z + (Math.random() - 0.5) * 3.0,
+              Math.cos(ang) * spd + gust * 0.7,
+              Math.sin(ang) * spd * 0.65 - 2.0,
+              (Math.random() - 0.5) * 12.0,
+              d % 3 === 0 ? cGoldDust : cIceWeep,
+              cBlueEmber,
+              2.6 + Math.random() * 1.6,
+              1.6 + Math.random() * 1.3,
+              0.980,
+              6.5 + Math.random() * 5.5,
+              null,
+              d % 2 === 0 ? 1 : 0
+            );
+          }
           this.subBursts.splice(i, 1);
           continue;
         }
         if (sb.isShakuSecondary) {
-          // Deep saturated molten amber-gold & burnt copper (low blue channel -> NEVER washes out white,
-          // separates effortlessly against the cool diamond ice-platinum `2027` in the foreground!)
-          const cGoldHighlight = new THREE.Color(0xffbe42);
-          const cRichAmber = new THREE.Color(0xe67a16);
-          const cDeepGold = new THREE.Color(0xc9520e);
-          const cCopper = new THREE.Color(0x6b1a04);
+          // Luminous flowing molten-gold & warm amber-copper (rich & radiant, never chalky white!)
+          const cGoldHighlight = new THREE.Color(0xffd66b);
+          const cRichAmber = new THREE.Color(0xf29224);
+          const cDeepGold = new THREE.Color(0xd45d12);
+          const cCopper = new THREE.Color(0x731d04);
           const od = sb.outDir || new THREE.Vector3(0, 1, 0);
           const wMul = (sb.densityWeight !== undefined ? sb.densityWeight : 1.0) * this.densityScale;
 
@@ -1753,9 +1795,11 @@ export class PhotorealPyroEngine {
       } else {
         if (this.sGuided[i] === 1) {
           this.sGuided[i] = 0;
-          this.sVel[i3] += (Math.random() - 0.42) * 6.5;
-          this.sVel[i3 + 1] += -3.5 - Math.random() * 6.5;
-          this.sVel[i3 + 2] += (Math.random() - 0.5) * 4.5;
+          // Organic wind-swept stardust curl instead of a stiff vertical curtain drop!
+          const gust = Math.sin(this.sPos[i3] * 0.055 + this.sPos[i3 + 1] * 0.065) * 14.0;
+          this.sVel[i3] += gust + (Math.random() - 0.35) * 18.0;
+          this.sVel[i3 + 1] += -1.5 + (Math.random() - 0.35) * 10.0;
+          this.sVel[i3 + 2] += (Math.random() - 0.5) * 14.0;
         }
         const dr = Math.pow(this.sDrag[i], dt60);
         this.sVel[i3] *= dr;

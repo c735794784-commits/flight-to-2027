@@ -105,13 +105,13 @@ class FPVFireworksApp {
     // (fixes 2.25× oversized initial bloom pass on 1.5x HiDPI Chrome — identical silky glow, ZERO blocky mips!)
     this.bloomPass = new UnrealBloomPass(
       new THREE.Vector2(window.innerWidth, window.innerHeight),
-      0.46,
-      0.62,
-      0.58
+      0.38,
+      0.66,
+      0.62
     );
-    // Smooth wide knee (`0.26`) + clamped HDR peaks eliminates finite-kernel square boxes on bright sparks!
+    // Wide silky knee (`0.32`) + safe threshold (`>=0.57`) eliminates ALL square bloom boxes forever!
     if (this.bloomPass.highPassUniforms && this.bloomPass.highPassUniforms.smoothWidth) {
-      this.bloomPass.highPassUniforms.smoothWidth.value = 0.26;
+      this.bloomPass.highPassUniforms.smoothWidth.value = 0.32;
     }
     this.composer.addPass(this.bloomPass);
     this.bloomPass.setSize(window.innerWidth, window.innerHeight);
@@ -215,7 +215,6 @@ class FPVFireworksApp {
 
   _initUI() {
     this.el = {
-      telemetry: document.getElementById('telemetry'),
       subCn: document.getElementById('sub-cn'),
       subEn: document.getElementById('sub-en'),
       beatPulse: document.getElementById('beat-pulse'),
@@ -550,8 +549,8 @@ class FPVFireworksApp {
         this._wandPrev.copy(this._wandPos);
 
         if (gs.gesture === 'fist') {
-          for (let k = 0; k < 4; k++) {
-            const ang = this.elapsed * 9 + k * 1.57;
+          for (let k = 0; k < 6; k++) {
+            const ang = this.elapsed * 9 + k * (Math.PI / 3);
             const rad = 3.5 + (1 - gs.charge) * 7.5;
             this._wandSpPos.set(
               this._wandPos.x + Math.cos(ang) * rad,
@@ -559,12 +558,12 @@ class FPVFireworksApp {
               this._wandPos.z + (Math.random() - 0.5) * 3
             );
             this._wandInward.copy(this._wandPos).sub(this._wandSpPos).multiplyScalar(3.6);
-            this.pyro.spawnWandSpark(this._wandSpPos, this._wandInward, gs.charge > 0.6 ? 0x62f6ff : 0xffdf94, 2.8 + gs.charge * 1.6);
+            this.pyro.spawnWandSpark(this._wandSpPos, this._wandInward, gs.charge > 0.6 ? 0x62f6ff : 0xffdf94, 3.4 + gs.charge * 1.8);
           }
         } else {
           const wandCol = gs.gesture === 'point' ? 0xffe9a6 : gs.gesture === 'pinch' ? 0xff9ec8 : 0xffcf70;
-          for (let k = 0; k < 2; k++) {
-            this.pyro.spawnWandSpark(this._wandPos, this._wandVel, wandCol, gs.gesture === 'point' ? 2.4 : 2.6);
+          for (let k = 0; k < 4; k++) {
+            this.pyro.spawnWandSpark(this._wandPos, this._wandVel, wandCol, gs.gesture === 'point' ? 3.2 : 3.4);
           }
         }
       }
@@ -602,20 +601,27 @@ class FPVFireworksApp {
     if (this.music.beatPulse > 0.35 && !this.montage.active && !this.director.inVocalSlowMo) {
       this.director.addShake(this.music.beatPulse * 0.16);
     }
-    // Lush romantic warm film bloom breathing with music, Vocal Slow-Mo, `2027`, and `27.14s` full-sky golden surge!
+    // Calm, razor-sharp non-glaring bloom during Acts 1-4 flight (`~0.34-0.48`, threshold `0.62`),
+    // then smoothly swells into lush, radiant molten-gold bloom across the entire `25.0s-30.0s` `2027` + waterfall finale!
     const tLoop = this.director.loopTime;
+    const isFinaleBloom = tLoop >= 25.0;
     const climaxBoost =
-      tLoop >= 25.2 && tLoop < 26.55
-        ? 0.12
-        : tLoop >= 27.1 && tLoop <= 28.5
-          ? 0.20 * Math.sin(Math.min(1, (tLoop - 27.1) / 1.40) * Math.PI)
+      tLoop >= 27.0 && tLoop <= 29.6
+        ? 0.22
+        : isFinaleBloom
+          ? 0.15
           : 0.0;
-    const slowMoWarmth = isParticleSlowMo ? 0.08 : 0.0;
-    const targetBloom = 0.48 + climaxBoost + slowMoWarmth + this.music.bassEnergy * 0.11 + musicKick * 0.14;
-    this.bloomPass.strength = THREE.MathUtils.lerp(this.bloomPass.strength, targetBloom, Math.min(1, rawDt * 14));
+    const slowMoWarmth = isParticleSlowMo ? 0.06 : 0.0;
+    const targetBloom = (isFinaleBloom ? 0.38 : 0.34) + climaxBoost + slowMoWarmth + this.music.bassEnergy * 0.06 + musicKick * 0.08;
+    // Never drop threshold below 0.57 (prevents UnrealBloomPass finite-kernel square halos on pinpoint sparks!)
+    const targetThreshold = isFinaleBloom ? 0.57 : 0.64;
+    this.bloomPass.strength = THREE.MathUtils.lerp(this.bloomPass.strength, targetBloom, Math.min(1, rawDt * 10));
+    this.bloomPass.threshold = THREE.MathUtils.lerp(this.bloomPass.threshold, targetThreshold, Math.min(1, rawDt * 8));
 
     const tStr = this.director.loopTime.toFixed(1).padStart(4, '0');
-    this.el.telemetry.textContent = isFree ? `${tStr}s · 自由飞` : `${tStr}s`;
+    if (this.el.telemetry) {
+      this.el.telemetry.textContent = isFree ? `${tStr}s · 自由飞` : `${tStr}s`;
+    }
 
     let sIdx = 0;
     for (let i = SUBTITLES.length - 1; i >= 0; i--) {

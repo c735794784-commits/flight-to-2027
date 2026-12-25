@@ -251,7 +251,6 @@ export class CinemaPhotoMontage {
     this.stackEl = document.getElementById('montage-stack');
     this.leakEl = document.getElementById('montage-leak');
     this.bridgeEl = document.getElementById('montage-bridge');
-    this.counterEl = document.getElementById('montage-index');
     this.emberCanvas = document.getElementById('montage-embers');
     this.emberCtx = this.emberCanvas ? this.emberCanvas.getContext('2d') : null;
     this._embers = [];
@@ -729,7 +728,9 @@ export class CinemaPhotoMontage {
       this.frameEl.classList.add(`card-tilt-${cut.tilt || 'c'}`);
     }
 
-    this.counterEl.textContent = `${String(cutIdx + 1).padStart(2, '0')} / ${String(MONTAGE_CUTS.length).padStart(2, '0')}`;
+    if (this.counterEl) {
+      this.counterEl.textContent = `${String(cutIdx + 1).padStart(2, '0')} / ${String(MONTAGE_CUTS.length).padStart(2, '0')}`;
+    }
 
     if (cut.flash) {
       this._emberPulse = 1.0;
