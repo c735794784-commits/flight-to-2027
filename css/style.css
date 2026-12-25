@@ -1,3 +1,10 @@
+/*
+ * SPDX-License-Identifier: CC-BY-NC-SA-4.0
+ * Project: 2027 跨年烟火大会 (flight-to-2027)
+ * Author: 吮指原味小p (cccwinp) — https://v.douyin.com/0xs1NcfouF0/
+ * Repo: https://github.com/cccwinp/flight-to-2027
+ * Non-commercial use only. Keep author attribution & LICENSE notice intact.
+ */
 :root {
   --bg: #010205;
   --gold: #ffe0a3;
@@ -560,23 +567,34 @@ body.pure-mode #hud {
   color: #ffe8ba;
 }
 
-#hud-restore {
+#pure-controls {
   position: fixed;
-  right: 18px;
-  bottom: 18px;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
   z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s ease;
 }
 
-body.pure-mode #hud-restore {
+body.pure-mode #pure-controls {
   opacity: 0.65;
   pointer-events: auto;
 }
 
-body.pure-mode #hud-restore:hover {
+body.pure-mode #pure-controls:hover {
   opacity: 1;
+}
+
+#btn-pip-pure {
+  display: none;
+}
+
+body.pure-mode.gesture-active #btn-pip-pure {
+  display: inline-block;
 }
 
 /* Subtle original author mark (stays visible even in H pure/recording mode; zero intrusion!) */
@@ -626,6 +644,7 @@ body.pure-mode #hud-restore:hover {
   position: fixed;
   right: 18px;
   bottom: 62px;
+  z-index: 16;
   width: 176px;
   height: 146px;
   padding: 7px;
@@ -643,6 +662,16 @@ body.pure-mode #hud-restore:hover {
 }
 
 #gesture-pip.active {
+  display: flex;
+}
+
+/* In H pure/immersive mode, hide gesture PIP by default so clean recordings stay uncluttered;
+   toggle back ON selectively via the subtle "手势框 (P)" button or P key! */
+body.pure-mode #gesture-pip.active {
+  display: none;
+}
+
+body.pure-mode.pure-pip-on #gesture-pip.active {
   display: flex;
 }
 
