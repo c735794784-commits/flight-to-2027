@@ -106,13 +106,29 @@ class FPVFireworksApp {
     this.bloomPass = new UnrealBloomPass(
       new THREE.Vector2(window.innerWidth, window.innerHeight),
       0.38,
-      0.66,
-      0.62
+      0.72,
+      0.60
     );
-    // Wide silky knee (`0.32`) + safe threshold (`>=0.57`) eliminates ALL square bloom boxes forever!
+    // Wide silky knee (`0.32`) removes hard luminosity cutoff flicker.
     if (this.bloomPass.highPassUniforms && this.bloomPass.highPassUniforms.smoothWidth) {
       this.bloomPass.highPassUniforms.smoothWidth.value = 0.32;
     }
+    // Fix Three.js UnrealBloomPass's truncated box-like blur kernel: default sigma = kernelRadius
+    // leaves 0.80 weight at the kernel edge (±2 half-res texels = visible 10-14px square halos on
+    // isolated fading embers!). Replace with true tapering Gaussian weights (< 0.045 at edge ->
+    // < 0.2% corner energy) so every bloom halo is perfectly circular & silky at all brightness levels.
+    const bloomKernelRadii = [3, 5, 7, 9, 11];
+    this.bloomPass.separableBlurMaterials.forEach((mat, idx) => {
+      const k = bloomKernelRadii[idx] || 5;
+      const sigma = Math.max(0.85, (k - 0.5) * 0.36);
+      const coeffs = [];
+      for (let i = 0; i < k; i++) {
+        const g = Math.exp((-0.5 * i * i) / (sigma * sigma));
+        const taper = Math.cos((i / k) * Math.PI * 0.5);
+        coeffs.push(g * taper);
+      }
+      mat.uniforms.gaussianCoefficients.value = coeffs;
+    });
     this.composer.addPass(this.bloomPass);
     this.bloomPass.setSize(window.innerWidth, window.innerHeight);
     this.composer.addPass(new OutputPass());
@@ -148,6 +164,7 @@ class FPVFireworksApp {
     }
     if (this.pyro && this.pyro.sparkMat) {
       this.pyro.sparkMat.uniforms.uPixelRatio.value = this._curDpr;
+      if (this.pyro.wandMat) this.pyro.wandMat.uniforms.uPixelRatio.value = this._curDpr;
     }
   }
 
@@ -549,8 +566,8 @@ class FPVFireworksApp {
         this._wandPrev.copy(this._wandPos);
 
         if (gs.gesture === 'fist') {
-          for (let k = 0; k < 6; k++) {
-            const ang = this.elapsed * 9 + k * (Math.PI / 3);
+          for (let k = 0; k < 8; k++) {
+            const ang = this.elapsed * 9 + k * (Math.PI / 4);
             const rad = 3.5 + (1 - gs.charge) * 7.5;
             this._wandSpPos.set(
               this._wandPos.x + Math.cos(ang) * rad,
@@ -558,12 +575,12 @@ class FPVFireworksApp {
               this._wandPos.z + (Math.random() - 0.5) * 3
             );
             this._wandInward.copy(this._wandPos).sub(this._wandSpPos).multiplyScalar(3.6);
-            this.pyro.spawnWandSpark(this._wandSpPos, this._wandInward, gs.charge > 0.6 ? 0x62f6ff : 0xffdf94, 3.4 + gs.charge * 1.8);
+            this.pyro.spawnWandSpark(this._wandSpPos, this._wandInward, gs.charge > 0.6 ? 0x62f6ff : 0xffdf94, 3.6 + gs.charge * 1.8);
           }
         } else {
           const wandCol = gs.gesture === 'point' ? 0xffe9a6 : gs.gesture === 'pinch' ? 0xff9ec8 : 0xffcf70;
-          for (let k = 0; k < 4; k++) {
-            this.pyro.spawnWandSpark(this._wandPos, this._wandVel, wandCol, gs.gesture === 'point' ? 3.2 : 3.4);
+          for (let k = 0; k < 6; k++) {
+            this.pyro.spawnWandSpark(this._wandPos, this._wandVel, wandCol, gs.gesture === 'point' ? 3.4 : 3.6);
           }
         }
       }
@@ -605,18 +622,28 @@ class FPVFireworksApp {
     // then smoothly swells into lush, radiant molten-gold bloom across the entire `25.0s-30.0s` `2027` + waterfall finale!
     const tLoop = this.director.loopTime;
     const isFinaleBloom = tLoop >= 25.0;
+    // Ease glow smoothly down during late 28.5s-30.0s fadeout so dying golden embers stay silky round!
+    const lateFade = tLoop > 28.5 ? Math.max(0, 1 - (tLoop - 28.5) / 1.45) : 1.0;
     const climaxBoost =
-      tLoop >= 27.0 && tLoop <= 29.6
-        ? 0.22
+      tLoop >= 27.0 && tLoop <= 29.8
+        ? 0.14 + 0.14 * lateFade
         : isFinaleBloom
-          ? 0.15
+          ? 0.18
           : 0.0;
     const slowMoWarmth = isParticleSlowMo ? 0.06 : 0.0;
-    const targetBloom = (isFinaleBloom ? 0.38 : 0.34) + climaxBoost + slowMoWarmth + this.music.bassEnergy * 0.06 + musicKick * 0.08;
-    // Never drop threshold below 0.57 (prevents UnrealBloomPass finite-kernel square halos on pinpoint sparks!)
-    const targetThreshold = isFinaleBloom ? 0.57 : 0.64;
+    const targetBloom = (isFinaleBloom ? 0.42 : 0.34) + climaxBoost + slowMoWarmth + this.music.bassEnergy * 0.06 + musicKick * 0.08;
+    // Never drop threshold below 0.58 (prevents UnrealBloomPass finite-kernel square halos on pinpoint sparks!)
+    const targetThreshold = isFinaleBloom ? 0.58 : 0.64;
     this.bloomPass.strength = THREE.MathUtils.lerp(this.bloomPass.strength, targetBloom, Math.min(1, rawDt * 10));
     this.bloomPass.threshold = THREE.MathUtils.lerp(this.bloomPass.threshold, targetThreshold, Math.min(1, rawDt * 8));
+    // Smoothly ramp firework shader glow ONLY during the 25.0s-30.0s finale (easing gently on late fadeout)
+    const targetGlowMul = isFinaleBloom ? 1.08 + 0.34 * lateFade : 1.0;
+    if (this.pyro.ribbonMat && this.pyro.ribbonMat.uniforms.uGlowMul) {
+      const gCur = this.pyro.ribbonMat.uniforms.uGlowMul.value;
+      const gNext = THREE.MathUtils.lerp(gCur, targetGlowMul, Math.min(1, rawDt * 6));
+      this.pyro.ribbonMat.uniforms.uGlowMul.value = gNext;
+      this.pyro.sparkMat.uniforms.uGlowMul.value = gNext;
+    }
 
     const tStr = this.director.loopTime.toFixed(1).padStart(4, '0');
     if (this.el.telemetry) {
