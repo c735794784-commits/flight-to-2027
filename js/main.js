@@ -105,13 +105,13 @@ class FPVFireworksApp {
     // (fixes 2.25× oversized initial bloom pass on 1.5x HiDPI Chrome — identical silky glow, ZERO blocky mips!)
     this.bloomPass = new UnrealBloomPass(
       new THREE.Vector2(window.innerWidth, window.innerHeight),
-      0.48,
-      0.52,
-      0.54
+      0.46,
+      0.62,
+      0.58
     );
-    // Balanced knee (`0.12`): restores full luminous firework bloom while preventing harsh square halos on pinpoints!
+    // Smooth wide knee (`0.26`) + clamped HDR peaks eliminates finite-kernel square boxes on bright sparks!
     if (this.bloomPass.highPassUniforms && this.bloomPass.highPassUniforms.smoothWidth) {
-      this.bloomPass.highPassUniforms.smoothWidth.value = 0.12;
+      this.bloomPass.highPassUniforms.smoothWidth.value = 0.26;
     }
     this.composer.addPass(this.bloomPass);
     this.bloomPass.setSize(window.innerWidth, window.innerHeight);

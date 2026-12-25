@@ -148,7 +148,9 @@ const BEAT_CUES = [
   // 25.60s: COLOSSAL Stage-1 Shaku-dama (`dist = 185u, scale = 1.78`) expands slowly & dims (`26.6–27.08s`),
   // THEN ON BEAT #56 (`27.14s` HUGE KICK!), 96 (mobile 56) HUGE FULL-SCREEN JITTERED CLUSTERS + 12,500 CRACKLE CLOUD
   // ERUPT SIMULTANEOUSLY EDGE-TO-EDGE IN BREATHTAKING ROMANTIC LIQUID GOLD (ZERO visible grid, ZERO whiteout over `2027`!)
-  { beatT: 25.60, flight: 0.72, finaleShaku: true, dist: 148, lat: 0, up: 10, scale: 1.88 },
+  // 25.60s: Stage-1 Shaku-dama (`dist = 184, scale = 1.48`) cleanly BEHIND `2027` (`dist = 118`),
+  // gathering ALL secondary golden rain tightly INSIDE both portrait phone & 16:9/4K viewports!
+  { beatT: 25.60, flight: 0.72, finaleShaku: true, dist: 184, lat: 0, up: 6, scale: 1.48 },
   { beatT: 27.14, flight: 0.0, beat2027PunchOnly: true, heavy: true, punch: 1.15 },
 ];
 
@@ -411,10 +413,10 @@ export class FPVDroneDirector {
     const dist = 118;
     const vFovRad = THREE.MathUtils.degToRad(76);
     const visH = 2 * dist * Math.tan(vFovRad * 0.5);
-    const visW = visH * Math.max(0.80, this.camera.aspect);
+    const visW = visH * Math.max(0.42, this.camera.aspect);
     const scaleByW = (visW * 0.84) / 112.0;
-    const scaleByH = (visH * 0.56) / 42.0;
-    const adaptiveScale = THREE.MathUtils.clamp(Math.min(scaleByW, scaleByH), 0.98, 1.90);
+    const scaleByH = (visH * 0.54) / 42.0;
+    const adaptiveScale = THREE.MathUtils.clamp(Math.min(scaleByW, scaleByH), 0.50, 1.80);
 
     const origin = this.camera.position.clone();
     const center = origin.clone().addScaledVector(horizFwd, dist);
@@ -452,9 +454,9 @@ export class FPVDroneDirector {
       };
       const pos = b.origin
         .clone()
-        .addScaledVector(b.fwd, c.dist || 235)
+        .addScaledVector(b.fwd, c.dist || 184)
         .addScaledVector(b.right, c.lat || 0)
-        .add(new THREE.Vector3(0, (c.up || 18) + 26, 0));
+        .add(new THREE.Vector3(0, (c.up || 6) + 12, 0));
       const facing = new THREE.Quaternion().setFromRotationMatrix(
         new THREE.Matrix4().lookAt(b.origin, b.origin.clone().addScaledVector(b.fwd, 235), this._up)
       );
