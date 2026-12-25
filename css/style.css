@@ -725,6 +725,16 @@ body.pure-mode.pure-pip-on #gesture-pip.active {
 }
 
 @media (max-width: 760px) {
+  /* Relax horizontal vignette squeeze on narrow portrait phones so left `2` & right `7` stay bright! */
+  .cinema-vignette {
+    background: radial-gradient(
+      ellipse at 50% 48%,
+      rgba(0, 0, 0, 0) 48%,
+      rgba(0, 0, 0, 0.22) 74%,
+      rgba(0, 0, 0, 0.58) 92%,
+      rgba(0, 0, 0, 0.82) 100%
+    );
+  }
   body.montage-mode #stage {
     opacity: 0.88;
     -webkit-mask-image: radial-gradient(ellipse 39% 36% at 50% 46%, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.55) 80%, #000 100%);
