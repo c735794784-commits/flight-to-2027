@@ -34,7 +34,7 @@
 一个打开即播放的跨年互动网页礼物。整段体验严格卡住 `125.85 BPM` 节拍，在 30 秒内完成三段情绪递进：
 
 - **`00.0s — 15.7s` 多角度飞行**：第一人称低空掠过海湾，侧飞环绕跨海大桥、俯冲穿过烟花中心，再拉高俯瞰夜空与海面单层倒影。
-- **`15.7s — 24.3s` 14 拍回忆快闪**：卡着鼓点快速切换照片，边缘柔和融进背后实时虚化烟火；支持直接导入你自己的照片，全程仅在本地浏览器处理。
+- **`15.7s — 24.3s` 14 拍回忆快闪**：卡着鼓点切换暗调胶片卡片，搭配同源暗底、未虚化的实时 3D 烟花叠光与前景超大虚焦光斑，结尾以暖金光效平滑穿镜进入 `2027`；支持导入自己的照片，全程仅在本地浏览器处理。
 - **`24.3s — 30.0s` 2027 压轴**：四束光柱从水面升空汇成粗黑体 **`2027`**，衔接满屏金色四尺玉与缓缓落下的余烬收尾。
 
 无需安装、无需注册，电脑和手机点开链接就能看。
@@ -116,6 +116,33 @@
 
 ---
 
+## 免费挂载到你自己的网页链接
+
+这是一个纯前端静态网页（零后端、零数据库），**任何人都可以免费上传并生成一个自己的永久分享链接**。
+
+> 注意：请下载/上传**整个项目文件夹（或打包好的 ZIP）**，不要只单独上传一个 `index.html`，否则缺少 `css/`、`js/`、`assets/` 和 `vendor/` 资源会白屏。
+
+### 方式一：直接拖拽上传（零代码，最简单）
+- **Cloudflare Pages（推荐，免费、国内访问快）**
+  1. 登录 [Cloudflare 控制台](https://dash.cloudflare.com/) → **Workers 和 Pages** → **创建** → **Pages** → **直接上传（Upload assets）**。
+  2. 给项目起个名字，把解压后包含 `index.html`、`css/`、`js/`、`assets/`、`vendor/`、`_headers` 的整个文件夹（或直接打包的 ZIP）拖进去，点击部署。
+  3. 几秒后就会生成一个免费的 `https://你的项目名.pages.dev` 链接（仓库已自带 `_headers`，自动配好缓存与摄像头权限）。
+- **Netlify Drop（免配置拖拽即用）**
+  1. 打开 [Netlify Drop](https://app.netlify.com/drop)。
+  2. 把整个项目文件夹直接拖进页面，立刻得到一个免费分享链接。
+
+### 方式二：GitHub 一键 Fork 免费托管（可随时更新）
+1. 点击本页面右上角 **Fork**，把仓库复制到你自己的 GitHub 账号下。
+2. 进入你 Fork 后的仓库 → **Settings → Pages** → **Build and deployment** 里把 Source 选为 `Deploy from a branch`，Branch 选 `main` / `(root)`，点 **Save**。
+3. 等待约 1 分钟，即可获得永久免费链接 `https://你的用户名.github.io/flight-to-2027/`。
+
+### 方式三：连接 Vercel / Cloudflare 自动部署
+- 打开 [Vercel](https://vercel.com/new) 或 Cloudflare Pages，关联你 Fork 出来的仓库，**不需要填写构建命令（Build Command 留空，Output Directory 填 `.` 或留空）**，点击部署即可。
+
+> **小提示**：挂载公开链接前，建议不要把私人照片直接传进公开仓库；可以保持默认占位图，让访问者用页面右下角 **「换照片」** 在本地浏览器导入自己的照片（完全不上传服务器）。
+
+---
+
 ## 本地运行与性能提示
 
 ### 本地启动
@@ -169,13 +196,13 @@ python -m http.server 8777
 ├── _headers            # Cloudflare Pages 缓存、WASM MIME 与防 iframe 盗嵌配置
 ├── LICENSE             # CC BY-NC-SA 4.0 协议全文与中文说明
 ├── serve.ps1           # Windows 本地零依赖静态服务脚本
-├── css/style.css       # 极简界面与零硬边径向羽化蒙版
+├── css/style.css       # 极简界面、暗调胶片卡片、全局暗角与暖金过渡桥接
 ├── js/                 # 12 个原生 ES Module 运行模块
 │   ├── main.js         # 渲染管线、Bloom、音频同步、自动 3 档帧率调控
 │   ├── fpvFlight.js    # 30 秒多角度运镜轨迹与烟花卡点表
 │   ├── pyroEngine.js   # 烟花拖尾、火花、体积烟雾、2027 与金色四尺玉
 │   ├── skyHorizon.js   # 预烘焙星空、天际线与无缝法线单层海面反射
-│   ├── photoMontage.js # 14 拍照片快闪、人脸对焦与客户端压缩
+│   ├── photoMontage.js # 14 拍胶片卡片、超大虚焦光斑、人脸对焦与客户端压缩
 │   ├── audio.js        # 原声音乐时钟与空间烟花音效
 │   ├── gestures.js     # 手势状态机与骨架叠加层
 │   └── hand-*.js / palm-motion.js  # 本地 Web Worker 手势推理与延迟预测
