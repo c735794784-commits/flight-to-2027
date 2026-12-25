@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: CC-BY-NC-SA-4.0
+// Project: 2027 跨年烟火大会 (flight-to-2027)
+// Author: 吮指原味小p (cccwinp) — https://v.douyin.com/0xs1NcfouF0/
+// Repo: https://github.com/cccwinp/flight-to-2027
+// Non-commercial use only. Keep author attribution & LICENSE notice intact.
+
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -222,6 +228,7 @@ class FPVFireworksApp {
       btnGesture: document.getElementById('btn-gesture'),
       btnMute: document.getElementById('btn-mute'),
       btnPure: document.getElementById('btn-pure'),
+      btnPipPure: document.getElementById('btn-pip-pure'),
       btnRestore: document.getElementById('hud-restore'),
       gesturePip: document.getElementById('gesture-pip'),
       gestureBadge: document.getElementById('gesture-badge'),
@@ -268,6 +275,10 @@ class FPVFireworksApp {
       this.el.btnGesture.classList.toggle('active', ok);
       this.el.gesturePip.classList.toggle('active', ok);
       document.body.classList.toggle('gesture-active', ok);
+      if (!ok) {
+        document.body.classList.remove('pure-pip-on');
+        if (this.el.btnPipPure) this.el.btnPipPure.classList.remove('active');
+      }
     });
 
     this.el.btnMute.addEventListener('click', async () => {
@@ -282,6 +293,14 @@ class FPVFireworksApp {
     const togglePure = () => document.body.classList.toggle('pure-mode');
     this.el.btnPure.addEventListener('click', togglePure);
     this.el.btnRestore.addEventListener('click', togglePure);
+
+    if (this.el.btnPipPure) {
+      this.el.btnPipPure.addEventListener('click', () => {
+        if (!document.body.classList.contains('gesture-active')) return;
+        const on = document.body.classList.toggle('pure-pip-on');
+        this.el.btnPipPure.classList.toggle('active', on);
+      });
+    }
   }
 
   async _tryStartMusic(fromUserGesture = false) {
@@ -384,6 +403,10 @@ class FPVFireworksApp {
         this.el.btn2027.click();
       } else if (e.key === 'h' || e.key === 'H') {
         document.body.classList.toggle('pure-mode');
+      } else if (e.key === 'p' || e.key === 'P') {
+        if (document.body.classList.contains('pure-mode') && this.el.btnPipPure) {
+          this.el.btnPipPure.click();
+        }
       } else if (e.key === 'm' || e.key === 'M') {
         this.el.btnMute.click();
       } else if (e.key === 'g' || e.key === 'G') {

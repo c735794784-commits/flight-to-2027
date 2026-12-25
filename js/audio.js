@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: CC-BY-NC-SA-4.0
+// Project: 2027 跨年烟火大会 (flight-to-2027)
+// Author: 吮指原味小p (cccwinp) — https://v.douyin.com/0xs1NcfouF0/
+// Repo: https://github.com/cccwinp/flight-to-2027
+// Non-commercial use only. Keep author attribution & LICENSE notice intact.
+
 // Real Reference Music Engine (assets/bgm.mp3) + Real-Time Bass Analyser + Cinema Spatial Pyrotechnic SFX!
 // Tastefully layers realistic harbor firework booms, rising rocket air-whooshes, and Shaku-dama crackling gold rain
 // beneath the song so explosions feel tactile, immersive & epic without ever muddying the music!

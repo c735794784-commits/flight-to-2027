@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: CC-BY-NC-SA-4.0
+// Project: 2027 跨年烟火大会 (flight-to-2027)
+// Author: 吮指原味小p (cccwinp) — https://v.douyin.com/0xs1NcfouF0/
+// Repo: https://github.com/cccwinp/flight-to-2027
+// Non-commercial use only. Keep author attribution & LICENSE notice intact.
+
 // High-Performance Off-Main-Thread MediaPipe HandLandmarker Controller (Local Offline + Web Worker CPU Delegate)
 // Runs 100% locally via `vendor/hand_landmarker.task` & `vendor/mediapipe/` in a dedicated CPU Web Worker:
 //   - Zero CDN loading, zero GPU/WebGL contention with Three.js fireworks, zero main-thread stutter!

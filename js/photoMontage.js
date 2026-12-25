@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: CC-BY-NC-SA-4.0
+// Project: 2027 跨年烟火大会 (flight-to-2027)
+// Author: 吮指原味小p (cccwinp) — https://v.douyin.com/0xs1NcfouF0/
+// Repo: https://github.com/cccwinp/flight-to-2027
+// Non-commercial use only. Keep author attribution & LICENSE notice intact.
+
 // ZERO-LATENCY, METRONOME-ACCURATE BEAT-GRID PHOTO FLASH MONTAGE (`15.71s -> 24.29s`)
 // Locked directly to the exact 125.85 BPM (`0.4766s`/beat) waveform grid & original reference video cuts!
 // Pre-mounts & pre-decodes all <img> layers in DOM so switching photos has 0.0ms decode latency!
